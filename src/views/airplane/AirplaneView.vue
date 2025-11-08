@@ -130,14 +130,6 @@ const columns: ColumnDef<Airplane>[] = [
   },
 ]
 
-// Format date
-const formatDate = (dateString: string): string => {
-  return new Date(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })
-}
 
 // Format date with time
 const formatDateTime = (dateString: string): string => {
@@ -195,8 +187,7 @@ const manufactureYears = Array.from(
   (_, i) => 1900 + i
 ).reverse() 
 
-// Active filters display
-const hasActiveFilters = ref(false)
+
 
 const clearFilter = (filterName: keyof typeof searchParams) => {
   searchParams[filterName] = ''
@@ -216,7 +207,6 @@ onMounted(async () => {
 <template>
   <main class="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 py-8">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-      <!-- Header Section -->
       <div class="mb-8">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -275,7 +265,7 @@ onMounted(async () => {
             </VSelect>
           </div>
 
-          <!-- Model Search -->
+          <!-- Model -->
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Model</label>
             <VInput id="model"
@@ -305,10 +295,7 @@ onMounted(async () => {
         </div>
 
         
-  
-
-        <!-- Action Buttons -->
-        <div class="flex gap-4 mt-4">
+          <div class="flex gap-4 mt-4">
           <VButton 
             class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2 rounded-md transition-colors flex items-center disabled:opacity-50"
             @click="searchAirplane"
@@ -329,7 +316,6 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- Data Table Card -->
       <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="p-6 border-b border-gray-200">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">

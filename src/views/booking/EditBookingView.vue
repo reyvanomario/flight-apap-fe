@@ -1,4 +1,3 @@
-<!-- UpdateBookingView.vue -->
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -32,7 +31,6 @@ const isRoundTrip = computed(() => {
 
 const handleUpdateBooking = async (data: BookingRequest) => {
   try {
-    // Tambahkan booking ID ke data untuk update
     const updateData = {
       ...data,
       id: bookingId.value
@@ -76,7 +74,7 @@ onMounted(async () => {
                     })
                 )
                 
-                // Populate form dengan data existing
+                // Populate form dengan data booking yang ada
                 bookingModel.value = {
                     flightId: booking.flightId,
                     classFlightId: booking.classFlightId,

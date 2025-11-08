@@ -138,7 +138,6 @@ export const useAirplaneStore = defineStore('airplane', {
                 this.loading = false;
             }
         },
-        // airplane.store.ts - Tambahkan method search
         async searchAirplane(params: {
             query?: string;
             status?: string; // 0 = active, 1 = inactive
@@ -150,7 +149,6 @@ export const useAirplaneStore = defineStore('airplane', {
             this.error = null;
 
             try {
-                // Build query parameters
                 const queryParams = new URLSearchParams();
 
                 if (params.query) queryParams.append('query', params.query);

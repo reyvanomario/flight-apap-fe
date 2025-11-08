@@ -29,7 +29,9 @@ const getLinkClass = (path: string) => route.path === path ? "text-blue-600" : "
         <li>
             <RouterLink to="/bookings" :class="getLinkClass('/bookings')">Flight Bookings</RouterLink>
         </li>
-
+        <li>
+            <RouterLink to="/statistics/bookings" :class="getLinkClass('/statistics/bookings')">Booking Statistics</RouterLink>
+        </li>
       </ul>
     </div>
   </div>

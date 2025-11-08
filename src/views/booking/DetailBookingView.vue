@@ -53,14 +53,6 @@ const formatCurrency = (amount: number): string => {
   }).format(amount)
 }
 
-// Format date
-const formatDate = (dateString: string): string => {
-  return new Date(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })
-}
 
 // Format date with time
 const formatDateTime = (dateString: string): string => {
@@ -101,6 +93,11 @@ onMounted(async () => {
     // Fetch booking
     const bookingData = await bookingStore.getBookingById(bookingId)
     booking.value = bookingData
+
+    if (!booking.value) {
+      router.replace("/bookings")
+      return
+    }
 
     // Fetch flight hanya jika booking ada
     if (booking.value?.flightId) {
@@ -144,7 +141,6 @@ onMounted(async () => {
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Left Column -->
           <div class="lg:col-span-2 space-y-8">
-            <!-- Flight Information -->
             <div class="bg-white rounded-lg shadow-md p-6">
               <h2 class="text-xl font-bold text-gray-800 mb-6">Flight Information</h2>
               
@@ -301,18 +297,7 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- Not Found State -->
-      <div v-else class="text-center py-12">
-        <i class="fas fa-exclamation-triangle text-gray-300 text-5xl mb-4"></i>
-        <h3 class="text-lg font-medium text-gray-900 mb-1">Booking not found</h3>
-        <p class="text-gray-500 mb-4">The booking you're looking for doesn't exist.</p>
-        <VButton 
-          class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-md transition-colors"
-          @click="router.push('/bookings')"
-        >
-          Back to Bookings
-        </VButton>
-      </div>
+      
     </div>
   </main>
 </template>

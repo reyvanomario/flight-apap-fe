@@ -59,7 +59,6 @@ const deleteAirplane = async () => {
         Deactivate
     </VButton>
 
-    <!-- Delete Modal -->
     <div v-if="showDeleteModal" class="fixed inset-0 flex items-center justify-center z-50">
       <div class="fixed inset-0 bg-transparent bg-opacity-30 backdrop-blur-[1px]" @click="closeDeleteModal"></div>
       <div class="bg-white rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl relative z-10">

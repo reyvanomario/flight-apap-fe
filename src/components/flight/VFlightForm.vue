@@ -38,7 +38,7 @@ const props = defineProps({
 const model = toRefs(props).flightModel as Ref<FlightRequest | UpdateFlightRequest>;
 
 
-// Type-safe computed properties
+
 const flightRequestModel = computed(() => {
   return isFlightRequest(model.value) ? model.value : null;
 });
@@ -166,7 +166,7 @@ onMounted(async () => {
 
 const emit = defineEmits(['update:modelValue']);
 
-// Inisialisasi classFlights jika kosong - pindah ke watch atau mounted
+
 onMounted(() => {
     if (model.value.classFlights.length === 0) {
         model.value.classFlights.push({
@@ -262,7 +262,7 @@ onMounted(() => {
             </div>
         </template>
 
-        <!-- Field yang bisa diubah di kedua mode -->
+        <!-- Field yang bisa diubah di create dan edit -->
         <VInput v-model="model.terminal" id="terminal" name="terminal" label="Terminal" />
         <VInput v-model="model.gate" id="gate" name="gate" label="Gate" />
         <VInput v-model="model.baggageAllowance" id="baggageAllowance" name="baggageAllowance" label="Baggage Allowance (kg)" type="number" />

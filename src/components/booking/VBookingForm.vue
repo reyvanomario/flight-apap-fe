@@ -129,7 +129,7 @@ const availableReturnSeats = computed(() => {
     return selectedReturnClassData.value?.seats?.filter(seat => !seat.isBooked) || [];
 });
 
-// Flight information
+// Flight info
 const departureFlightInfo = computed(() => {
     if (!selectedDepartureFlight.value) return null;
     
@@ -234,7 +234,7 @@ watch(() => roundTripModel.value.departure.passengerCount, (newCount, oldCount) 
     roundTripModel.value.returnBooking.passengerCount = newCount;
 }, { immediate: true });
 
-// Sync contact information
+
 watch([() => roundTripModel.value.contactEmail, () => roundTripModel.value.contactPhone], 
 ([email, phone]) => {
     roundTripModel.value.departure.contactEmail = email;
@@ -243,19 +243,7 @@ watch([() => roundTripModel.value.contactEmail, () => roundTripModel.value.conta
     roundTripModel.value.returnBooking.contactPhone = phone;
 });
 
-// Method untuk menambah passenger manual
-const addPassenger = () => {
-    roundTripModel.value.departure.passengers.push({
-        passengerId: '',
-        seatId: 0
-    });
-    roundTripModel.value.returnBooking.passengers.push({
-        passengerId: '',
-        seatId: 0
-    });
-    roundTripModel.value.departure.passengerCount = roundTripModel.value.departure.passengers.length;
-    roundTripModel.value.returnBooking.passengerCount = roundTripModel.value.returnBooking.passengers.length;
-};
+
 
 // Method untuk menghapus passenger
 const removePassenger = (index: number) => {
@@ -404,7 +392,6 @@ onMounted(async () => {
 
 <template>
     <form @submit.prevent="handleSubmit" class="flex flex-col gap-6 py-4">
-        <!-- Round Trip Header -->
         <div v-if="isRoundTrip" class="bg-blue-50 border border-blue-200 rounded-lg p-4">
             <div class="flex items-center gap-2 text-blue-800">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -414,7 +401,6 @@ onMounted(async () => {
             </div>
         </div>
 
-        <!-- One-Way Flight Information -->
         <div v-if="!isRoundTrip && departureFlightInfo" class="bg-white rounded-lg shadow-md p-6">
             <h2 class="text-xl font-bold mb-4">Flight Information</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -631,7 +617,6 @@ onMounted(async () => {
             </div>
         </div>
 
-        <!-- Contact Information -->
         <div class="bg-white rounded-lg shadow-md p-6">
             <h2 class="text-xl font-bold mb-4">Contact Information</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -716,7 +701,6 @@ onMounted(async () => {
                     :key="index"
                     class="border border-gray-200 rounded-lg p-4 mb-4 bg-white"
                 >
-                    <!-- ... existing one-way passenger form ... -->
                      <div class="flex justify-between items-center mb-3">
                         <h4 class="font-medium text-gray-700">Passenger {{ index + 1 }}</h4>
                         <VButton 
@@ -882,7 +866,6 @@ onMounted(async () => {
             </div>
         </div>
 
-        <!-- No Seats Available Messages -->
         <div v-if="isRoundTrip && selectedDepartureClass && availableDepartureSeats.length === 0" 
              class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
             <h3 class="text-lg font-semibold text-yellow-800 mb-2">No Departure Seats Available</h3>
@@ -895,7 +878,6 @@ onMounted(async () => {
             <p class="text-yellow-700">There are no available seats in {{ selectedReturnClass }} class for return flight. Please select a different class.</p>
         </div>
 
-        <!-- Action Buttons -->
         <div class="flex justify-end gap-2 pt-4">
             <VButton 
                 @click="router.back()" 

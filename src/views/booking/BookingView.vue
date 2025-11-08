@@ -261,7 +261,6 @@ onMounted(async () => {
 <template>
   <main class="min-h-screen bg-gray-50 py-8">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-      <!-- Header Section -->
       <div class="mb-8">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>

@@ -57,7 +57,7 @@ const getStatusColor = (status: number): string => {
   }
 }
 
-// Computed properties
+
 const canBookRoundTrip = computed(() => {
   return selectedDepartureFlight.value && selectedReturnFlight.value
 })
@@ -67,10 +67,9 @@ const selectedRouteInfo = computed(() => {
   return `${selectedDepartureFlight.value.originAirportCode} → ${selectedDepartureFlight.value.destinationAirportCode}`
 })
 
-// Watch for flight type changes
+
 watch(flightType, (newType) => {
   if (newType === 'one-way') {
-    // Reset round trip selections
     selectedDepartureFlight.value = null
     selectedReturnFlight.value = null
     showReturnFlights.value = false
@@ -151,7 +150,7 @@ const selectDepartureFlight = async (flight: Flight) => {
   selectedDepartureFlight.value = flight
   showReturnFlights.value = true
   
-  // Search for return flights (destination becomes origin, origin becomes destination)
+  // Search return flights yang tersedia
   await searchReturnFlights(flight.destinationAirportCode, flight.originAirportCode)
 }
 
@@ -163,7 +162,6 @@ const searchReturnFlights = async (origin: string, destination: string) => {
   if (!selectedDepartureFlight.value) return
   isLoading.value = true
   try {
-    // Simpan flights utama terlebih dahulu
     const originalFlights = [...flightStore.flights]
     
     // Search untuk return flights
@@ -232,13 +230,13 @@ const clearReturnSelection = () => {
 
 watch(flightType, (newType) => {
   if (newType === 'one-way') {
-    // Reset round trip selections dan kembalikan ke semua flights
+    // Reset round trip selections
     selectedDepartureFlight.value = null
     selectedReturnFlight.value = null
     showReturnFlights.value = false
     returnFlights.value = []
     
-    // Pastikan menampilkan semua flights lagi
+   
     flightStore.fetchFlights()
   }
 })
@@ -261,7 +259,6 @@ onMounted(async () => {
 <template>
   <main class="min-h-screen bg-gray-50 py-8">
     <div class="container mx-auto px-4 max-w-7xl">
-      <!-- Header -->
       <div class="text-center mb-8">
         <h1 class="text-3xl font-bold text-gray-800">All Flights</h1>
       </div>

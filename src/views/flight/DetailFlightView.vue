@@ -29,9 +29,6 @@ const canDeleteFlight = (flight: Flight) => {
     return [1, 4].includes(flight.status);
 }
 
-
-
-// Computed properties
 const selectedClassData = computed(() => {
   if (!flight.value?.classes) {
     return {
@@ -67,12 +64,11 @@ const selectedClassData = computed(() => {
 const combinedSeats = computed(() => {
   if (!flight.value?.classes) return []
   
-  // Get all classes and combine seats in order: First -> Business -> Economy
+  // Order: First -> Business -> Economy
   const firstClass = flight.value.classes.find(c => c.classType === 'First')?.seats || []
   const businessClass = flight.value.classes.find(c => c.classType === 'Business')?.seats || []
   const economyClass = flight.value.classes.find(c => c.classType === 'Economy')?.seats || []
   
-  // Combine all seats in the specified order
   return [...firstClass, ...businessClass, ...economyClass]
 })
 
@@ -99,7 +95,6 @@ const groupedSeats = computed(() => {
       left.push(rowSeats[j] || null)
     }
     
-    // Isi bagian kanan (max 3 kursi)
     for (let j = 3; j < 6; j++) {
       right.push(rowSeats[j] || null)
     }
@@ -116,19 +111,13 @@ const occupiedPercentage = computed(() => {
   return (selectedClassData.value.bookedSeats / selectedClassData.value.seatCapacity) * 100
 })
 
-// Check if classes exist and set default selected class
 const availableClasses = computed(() => {
   if (!flight.value?.classes) return []
   return flight.value.classes.map(c => c.classType)
 })
 
-// Methods
-const updateFlight = () => {
-  router.push(`/flights/${flightId}/edit`)
-}
 
 const bookFlight = (flight: Flight) => {
-  // Navigate ke halaman booking dengan membawa data flight
   router.push({
     path: '/bookings/create',
     query: {
@@ -143,10 +132,6 @@ const bookFlight = (flight: Flight) => {
   })
 }
 
-const cancelFlight = () => {
-  console.log('Cancelling flight:', flightId)
-  // Implement cancellation logic here
-}
 
 
 const toggleSeatMap = () => {
@@ -230,7 +215,6 @@ onMounted(async () => {
 
           <!-- Flight Details -->
           <div class="p-6">
-            <!-- Origin and Destination -->
             <div class="flex justify-between items-center mb-8">
               <!-- Origin -->
               <div class="text-center">
@@ -329,7 +313,6 @@ onMounted(async () => {
             </button>
           </div>
 
-          <!-- No Classes Available -->
           <div v-if="availableClasses.length === 0" class="p-6 text-center">
             <p class="text-gray-500">No class information available for this flight.</p>
           </div>
@@ -385,11 +368,9 @@ onMounted(async () => {
               </VButton>
             </div>
 
-            <!-- Combined Seat Map (Conditional) -->
             <div v-if="showSeatMap" class="mb-6">
               <h4 class="text-lg font-semibold mb-4">Seat Map</h4>
               
-              <!-- Seat Legend -->
               <div class="flex gap-4 mb-6">
                 <div class="flex items-center">
                   <div class="w-4 h-4 bg-green-500 rounded mr-2 border border-white"></div>
@@ -405,7 +386,7 @@ onMounted(async () => {
                 </div>
               </div>
               
-              <!-- Seat Map dengan Layout 3-3 -->
+              <!-- Seat Map -->
               <div class="border rounded-lg p-6 bg-gray-50" v-if="Object.keys(groupedSeats).length > 0">
                 <div class="flex flex-col items-center space-y-4">
                   <div 
@@ -431,7 +412,7 @@ onMounted(async () => {
                       </div>
                     </div>
                     
-                    <!-- Aisle -->
+                    <!-- Lorong -->
                     <div class="w-14 h-14 bg-gray-300 rounded flex items-center justify-center text-gray-600 text-xs font-medium">
                       AISLE
                     </div>
@@ -470,7 +451,6 @@ onMounted(async () => {
                 </div>
               </div>
 
-              <!-- No Seats Available Message -->
               <div v-else class="text-center py-12 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50">
                 <i class="fas fa-chair text-gray-400 text-5xl mb-4"></i>
                 <p class="text-gray-500 text-lg">No seat data available</p>

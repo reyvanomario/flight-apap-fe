@@ -133,7 +133,6 @@ export const useFlightStore = defineStore('flight', {
             this.error = null;
 
             try {
-                // Build query parameters
                 const queryParams = new URLSearchParams();
 
                 if (params.origin) queryParams.append('origin', params.origin);

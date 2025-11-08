@@ -3,30 +3,27 @@ import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useBookingStore } from '@/stores/booking/booking.store'
 import { useFlightStore } from '@/stores/flight/flight.store'
 import { Chart, registerables } from 'chart.js'
+import VSelect from '@/components/common/VSelect.vue'
 
-// Register Chart.js components
+
 Chart.register(...registerables)
 
 const bookingStore = useBookingStore()
 const flightStore = useFlightStore()
 
-// Refs
 const revenueChart = ref<HTMLCanvasElement | null>(null)
 
 const loading = ref(false)
 
-// Chart instances
 let revenueChartInstance: Chart | null = null
 
 
-// Filters
 const filters = ref({
   month: '',
   year: '',
   status: 'all'
 })
 
-// Statistics data
 const statistics = ref({
   totalBookings: 0,
   totalRevenue: 0,
@@ -43,7 +40,7 @@ const flightPerformance = ref<Array<{
   revenue: number
 }>>([])
 
-// Options
+
 const months = [
   { value: '1', label: 'January' },
   { value: '2', label: 'February' },
@@ -59,9 +56,8 @@ const months = [
   { value: '12', label: 'December' }
 ]
 
-const years = ['2023', '2024', '2025', '2026']
+const years = ['2023', '2024', '2025']
 
-// Computed properties
 const periodLabel = computed(() => {
   const month = months.find(m => m.value === filters.value.month)
   const year = filters.value.year
@@ -71,24 +67,21 @@ const periodLabel = computed(() => {
   return 'All Time'
 })
 
-// Methods
 const formatCurrency = (amount: number) => {
   return amount.toLocaleString('id-ID')
 }
 
+// load data buat statistics
 const loadStatistics = async () => {
   loading.value = true
   try {
-    // Load necessary data
     await Promise.all([
       bookingStore.fetchBookings(),
       flightStore.fetchFlights()
     ])
 
-    // Process statistics from existing data
     processStatistics()
     
-    // Update charts
     nextTick(() => {
       updateCharts()
     })
@@ -100,17 +93,14 @@ const loadStatistics = async () => {
 }
 
 const processStatistics = () => {
-  // Filter bookings based on criteria
   let filteredBookings = bookingStore.bookings
 
-  // Filter by status (only paid/unpaid as per requirements)
   if (filters.value.status !== 'all') {
     filteredBookings = filteredBookings.filter(booking => 
       booking.status.toString() === filters.value.status
     )
   }
 
-  // Filter by month and year if specified
   if (filters.value.month || filters.value.year) {
     filteredBookings = filteredBookings.filter(booking => {
       const bookingDate = new Date(booking.createdAt)
@@ -149,16 +139,13 @@ const processStatistics = () => {
     stats.revenue += booking.totalPrice
   })
 
-  // Convert to array and sort by revenue
   const flightPerformanceArray = Array.from(flightStats.values())
     .sort((a, b) => b.revenue - a.revenue)
 
-  // Find top performance
   const topPerformance = flightPerformanceArray.length > 0 
     ? flightPerformanceArray[0]
     : { flightId: 'N/A', bookings: 0, revenue: 0 }
 
-  // Update reactive data
   statistics.value = {
     totalBookings,
     totalRevenue,
@@ -172,19 +159,15 @@ const processStatistics = () => {
 }
 
 const updateCharts = () => {
-  // Destroy existing charts
   if (revenueChartInstance) {
     revenueChartInstance.destroy()
   }
 
 
-  // Prepare chart data
-  const topFlights = flightPerformance.value.slice(0, 10) // Show top 10 flights
+  const topFlights = flightPerformance.value.slice(0, 10) // top 10 flights
   const labels = topFlights.map(flight => flight.flightId)
   const revenueData = topFlights.map(flight => flight.revenue)
-  const bookingsData = topFlights.map(flight => flight.bookings)
 
-  // Revenue Chart
   if (revenueChart.value) {
     const ctx = revenueChart.value.getContext('2d')
     if (ctx) {
@@ -239,7 +222,6 @@ const resetFilters = () => {
   loadStatistics()
 }
 
-// Lifecycle
 onMounted(() => {
   loadStatistics()
 })
@@ -255,65 +237,60 @@ watch(
 </script>
 
 <style scoped>
-/* Custom styles can be added here */
+
 </style>
 
 <template>
   <div class="min-h-screen bg-gray-50 py-8">
     <div class="container mx-auto px-4 max-w-7xl">
-      <!-- Header -->
       <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 mb-2">Booking Statistics</h1>
-        <p class="text-gray-600">Flight booking revenue and performance analytics dashboard</p>
+        <h1 class="text-3xl font-bold text-gray-900 mb-2 text-center">Booking Statistics</h1>
+        <p class="text-gray-600 text-center">Flight booking revenue and performance analytics dashboard</p>
       </div>
 
       <!-- Filters Section -->
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-8 mx-50 px-40">
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-8 mx-80 px-10">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-          <!-- Month Selector -->
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">Month</label>
-            <select 
+            <VSelect id="month"
               v-model="filters.month"
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="">All Months</option>
               <option v-for="month in months" :key="month.value" :value="month.value">
                 {{ month.label }}
               </option>
-            </select>
+            </VSelect>
           </div>
 
           <!-- Year Selector -->
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">Year</label>
-            <select 
+            <VSelect id="year"
               v-model="filters.year"
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="">All Years</option>
               <option v-for="year in years" :key="year" :value="year">
                 {{ year }}
               </option>
-            </select>
+            </VSelect>
           </div>
 
           <!-- Status Filter -->
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
-            <select 
+            <VSelect id="status"
               v-model="filters.status"
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="all">All Status</option>
               <option value="1">Unpaid</option>
               <option value="2">Paid</option>
-            </select>
+            </VSelect>
           </div>
 
         <button 
             @click="resetFilters"
-            class="px-4 py-2 border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg font-medium"
+            class="px-4 py-2 border border-gray-300 text-gray-700 hover:bg-gray-100 rounded-lg font-medium"
         >
             Reset
         </button>
@@ -321,9 +298,7 @@ watch(
         </div>
       </div>
 
-      <!-- Statistics Cards -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <!-- Total Bookings -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-gray-900">TOTAL BOOKINGS</h3>
@@ -364,7 +339,6 @@ watch(
         </div>
       </div>
 
-      <!-- Charts Section -->
       <div class="mb-8">
         <!-- Revenue Chart -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
