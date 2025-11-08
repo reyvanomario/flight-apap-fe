@@ -6,6 +6,7 @@ import type { Booking } from '@/interfaces/booking.interface'
 import { useBookingStore } from '@/stores/booking/booking.store'
 import { useFlightStore } from '@/stores/flight/flight.store'
 import type { Flight } from '@/interfaces/flight.interface'
+import VDeleteBookingButton from '@/components/booking/VDeleteBookingButton.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -283,14 +284,7 @@ onMounted(async () => {
                   Update Booking
                 </VButton>
 
-                <VButton
-                  class="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-3 rounded-md transition-colors flex items-center justify-center"
-                  @click="handleCancelBooking"
-                  :disabled="booking.status === 3"
-                >
-                  <i class="fas fa-times mr-2"></i>
-                  Cancel Booking
-                </VButton>
+                <VDeleteBookingButton :bookingId=booking.id :booking="booking"></VDeleteBookingButton>
               </div>
             </div>
           </div>

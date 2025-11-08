@@ -52,7 +52,7 @@ const confirmDelete = async () => {
 
       router.push('/flights')
     } catch (error) {
-      console.error('Error deleting booking:', error)
+      console.error('Error deleting flight:', error)
     }
   }
 }
