@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth/auth.store';
 import type { LoginRequest } from '@/interfaces/auth.interface';
 
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
 
 const loginData = ref<LoginRequest>({
@@ -16,7 +17,12 @@ const handleLogin = async () => {
     await authStore.login(loginData.value);
 
     if (!authStore.error) {
-        router.push('/');
+        const redirectQuery = route.query.redirect;
+        const redirect =
+          typeof redirectQuery === 'string'
+            ? redirectQuery
+            : '/';
+        router.push(redirect);
     }
 };
 

@@ -2,6 +2,7 @@
 import { RouterLink, useRoute } from 'vue-router';
 import { getCurrentUser } from '@/lib/auth';
 import { isSuperadmin, isAuthenticated } from '@/lib/rbac';
+import VLogoutButton from '../auth/VLogoutButton.vue';
 
 const route = useRoute()
 const userId = getCurrentUser()?.id

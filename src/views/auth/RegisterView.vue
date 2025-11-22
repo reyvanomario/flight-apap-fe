@@ -57,19 +57,23 @@ const handleRegister = async () => {
 
         <div class="grid grid-cols-2 gap-4">
           <VInput v-model="profileModel.name" id="name" name="name" label="Nama" required />
-        </div>
-
-        <div class="grid grid-cols-2 gap-4">
           <VInput v-model="profileModel.email" id="email" name="email" type="email" label="Email" required />
         </div>
 
-
         <div class="grid grid-cols-2 gap-4">
+          <VSelect id="roleName" name="roleName" label="Role" v-model="profileModel.roleName" required>
+            <option value="" disabled>Select Role</option>
+            <option value="ACCOMMODATION_OWNER">Accomodation Owner</option>
+            <option value="FLIGHT_AIRLINE">Flight Airline</option>
+            <option value="CUSTOMER">Customer</option>
+            <option value="TOUR_PACKAGE_VENDOR">Tour Package Vendor</option>
+            <option value="RENTAL_VENDOR">Rental Vendor</option>
+          </VSelect>
 
           <VSelect id="gender" name="gender" label="Jenis Kelamin" v-model="profileModel.gender" required>
-            <option value="">Pilih Jenis Kelamin...</option>
-            <option :value="true">Laki-laki</option>
-            <option :value="false">Perempuan</option>
+            <option value="">Select Gender</option>
+            <option :value="true">Male</option>
+            <option :value="false">Female</option>
           </VSelect>
         </div>
 
