@@ -3,7 +3,7 @@
         id: string;
         label?: string | null;
         name?: string;
-        modelValue: string;
+        modelValue: string | boolean;
         disabled?: boolean
     }>(), {
         modelValue: '',
