@@ -24,6 +24,8 @@ export const useAuthStore = defineStore('auth', {
         async login(payload: LoginRequest) {
             try {
                 this.loading = true;
+                this.error = null;
+
                 const response = await axios.post<
                     CommonResponseInterface<{ token: string } & CurrentUser>
                 >(`${basePostUrl}/login`, payload);
@@ -41,7 +43,7 @@ export const useAuthStore = defineStore('auth', {
                 setLocalStorage('user', this.user);
             } catch (error) {
                 this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error saat memuat post: ${this.error}`);
+                toast.error('Invalid credentials or user not found.');
             } finally {
                 this.loading = false;
             }
@@ -60,7 +62,7 @@ export const useAuthStore = defineStore('auth', {
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat logout: ${this.error}`);
             } finally {
-                this.loading = true;
+                this.loading = false;
             }
         }
     }

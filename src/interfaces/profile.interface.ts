@@ -1,13 +1,15 @@
 export interface EndUser {
     id: string;
     name: string;
+    username: string;
     gender: string;
     location: string;
     email: string;
-    createdAt: Date;
-    updatedAt: Date;
+    createdAt: string;
+    updatedAt: string;
     isDeleted: boolean;
     roleName: string;
+    saldo?: number
 }
 
 export interface EndUserRequest {
@@ -17,6 +19,17 @@ export interface EndUserRequest {
     email: string;
     username?: string;
     password?: string;
+}
+
+export interface UpdateEndUserRequest {
+    id: string;
+    name: string;
+    email: string;
+    gender: boolean;
+    username: string;
+    roleName: string;
+    password?: string;  
+    saldo?: number;     
 }
 
 export interface CurrentUser {

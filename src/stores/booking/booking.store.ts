@@ -3,6 +3,8 @@ import { defineStore } from 'pinia'
 import axios from "axios";
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
+import { useRouter } from 'vue-router';
+import { getAuthToken, handleAuthError } from '@/lib/auth';
 
 const baseBookingUrl = import.meta.env.VITE_API_URL + '/bookings';
 
@@ -16,9 +18,16 @@ export const useBookingStore = defineStore('booking', {
         async fetchBookings() {
             this.loading = true;
             this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
 
             try {
-                const response = await axios.get<CommonResponseInterface<Booking[]>>(baseBookingUrl);
+                const response = await axios.get<CommonResponseInterface<Booking[]>>(baseBookingUrl, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+
                 this.bookings = response.data.data;
                 if (this.bookings.length === 0) {
                     toast.warning('Data booking kosong')
@@ -28,6 +37,10 @@ export const useBookingStore = defineStore('booking', {
                 }
                 return response.data.data;
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+                
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat memuat booking: ${this.error}`);
             } finally {
@@ -38,10 +51,22 @@ export const useBookingStore = defineStore('booking', {
         async getBookingById(bookingId: string) {
             this.loading = true;
             this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
+
             try {
-                const response = await axios.get<CommonResponseInterface<Booking>>(`${baseBookingUrl}/${bookingId}`);
+                const response = await axios.get<CommonResponseInterface<Booking>>(`${baseBookingUrl}/${bookingId}`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+
                 return response.data.data;
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+                
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat memuat booking: ${this.error}`);
                 return null;
@@ -53,9 +78,15 @@ export const useBookingStore = defineStore('booking', {
         async createBooking(bookingData: BookingRequest) {
             this.loading = true;
             this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
 
             try {
-                const response = await axios.post<CommonResponseInterface<Booking>>(`${baseBookingUrl}/create`, bookingData);
+                const response = await axios.post<CommonResponseInterface<Booking>>(`${baseBookingUrl}/create`, bookingData, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
                 if (response.status === 201) {
                     this.bookings.push(response.data.data);
                     toast.success('Booking berhasil dibuat')
@@ -66,6 +97,10 @@ export const useBookingStore = defineStore('booking', {
                 }
             }
             catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat membuat booking: ${this.error}`);
             } finally {
@@ -80,6 +115,8 @@ export const useBookingStore = defineStore('booking', {
         }) {
             this.loading = true;
             this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
 
             try {
                 console.log("=== CREATE ROUND TRIP BOOKING ===");
@@ -89,7 +126,13 @@ export const useBookingStore = defineStore('booking', {
                 const response = await axios.post<CommonResponseInterface<Booking[]>>(
                     `${baseBookingUrl}/create-round-trip`,
                     roundTripData
+                    , {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
                 );
+                
 
                 console.log("Response status:", response.status);
                 console.log("Response data:", response.data);
@@ -102,6 +145,10 @@ export const useBookingStore = defineStore('booking', {
                     toast.warning('Gagal membuat booking round trip: Data tidak valid');
                 }
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
                 console.error("=== ERROR DETAILS ===");
                 console.error("Error object:", error);
                 this.error = error instanceof Error ? error.message : 'Unknown error';
@@ -114,9 +161,15 @@ export const useBookingStore = defineStore('booking', {
         async updateBooking(bookingData: BookingRequest) {
             this.loading = true;
             this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
 
             try {
-                const response = await axios.put<CommonResponseInterface<Booking>>(`${baseBookingUrl}/${bookingData.id}/update`, bookingData);
+                const response = await axios.put<CommonResponseInterface<Booking>>(`${baseBookingUrl}/${bookingData.id}/update`, bookingData, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
 
                 if (response.status === 200) {
                     toast.success('Booking berhasil diperbarui')
@@ -129,6 +182,10 @@ export const useBookingStore = defineStore('booking', {
                     toast.warning('Booking tidak ditemukan: Data booking yang akan diperbarui tidak ditemukan.')
                 }
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat memperbarui booking: ${this.error}`);
 
@@ -139,8 +196,16 @@ export const useBookingStore = defineStore('booking', {
         async deleteBooking(bookingId: string) {
             this.loading = true;
             this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
+
             try {
-                const response = await axios.delete<CommonResponseInterface<Booking>>(`${baseBookingUrl}/${bookingId}/delete`);
+                const response = await axios.delete<CommonResponseInterface<Booking>>(`${baseBookingUrl}/${bookingId}/delete`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+
                 if (response.status === 200) {
                     await this.fetchBookings();
                     toast.success('Booking berhasil dihapus: Data booking telah berhasil dihapus.');
@@ -150,6 +215,10 @@ export const useBookingStore = defineStore('booking', {
                     toast.warning('Booking tidak ditemukan: Data booking yang akan dihapus tidak ditemukan.');
                 }
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat menghapus booking: ${this.error}`);
             } finally {
@@ -165,6 +234,8 @@ export const useBookingStore = defineStore('booking', {
         }) {
             this.loading = true;
             this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
 
             try {
                 const queryParams = new URLSearchParams();
@@ -178,7 +249,11 @@ export const useBookingStore = defineStore('booking', {
                 
 
                 const url = `${baseBookingUrl}?${queryParams.toString()}`;
-                const response = await axios.get<CommonResponseInterface<Booking[]>>(url);
+                const response = await axios.get<CommonResponseInterface<Booking[]>>(url, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
 
                 this.bookings = response.data.data;
                 if (this.bookings.length === 0) {
@@ -188,6 +263,10 @@ export const useBookingStore = defineStore('booking', {
                 }
                 return response.data.data;
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+                
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat mencari flight: ${this.error}`);
             } finally {

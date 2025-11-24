@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { RouterLink, useRoute } from 'vue-router';
 import { getCurrentUser } from '@/lib/auth';
-import { isSuperadmin, isAuthenticated } from '@/lib/rbac';
+import { isSuperadmin, isAuthenticated, isCustomer } from '@/lib/rbac';
 import VLogoutButton from '../auth/VLogoutButton.vue';
+import { computed } from 'vue';
 
 const route = useRoute()
-const userId = getCurrentUser()?.id
+const currentUser = computed(() => getCurrentUser())
+const userId = computed(() => currentUser.value?.id)
 
 const getLinkClass = (path: string) => route.path === path ? "text-blue-600" : "text-white hover:text-blue-500"
 </script>
@@ -23,6 +25,15 @@ const getLinkClass = (path: string) => route.path === path ? "text-blue-600" : "
       <ul class="font-medium flex flex-col p-4 md:p-0 mt-4 border border-gray-100 rounded-lg bg-gray-50 md:flex-row md:space-x-8 rtl:space-x-reverse md:mt-0 md:border-0 md:bg-white dark:bg-gray-800 md:dark:bg-gray-900 dark:border-gray-700">
         <li>
             <RouterLink to="/" :class="getLinkClass('/')">Home</RouterLink>
+        </li>
+        <li>
+            <RouterLink to="/profiles" :class="getLinkClass('/profiles')" v-if="isSuperadmin()">All End Users</RouterLink>
+        </li>
+        <li>
+            <RouterLink to="/profiles/customer" :class="getLinkClass('/profile/customers')" v-if="!isCustomer()">All Customers</RouterLink>
+        </li>
+        <li>
+            <RouterLink :to="`/profiles/${userId}`" :class="getLinkClass(`/profiles/${userId}`)" v-if="!isSuperadmin() && userId">My Profile</RouterLink>
         </li>
         <li>
             <RouterLink to="/airplanes" :class="getLinkClass('/airplanes')">Airplanes</RouterLink>

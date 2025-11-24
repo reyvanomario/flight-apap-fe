@@ -14,9 +14,13 @@ import EditBookingView from '@/views/booking/EditBookingView.vue'
 import BookingStatisticView from '@/views/statistic/BookingStatisticView.vue'
 import LoginView from '@/views/auth/LoginView.vue'
 import RegisterView from '@/views/auth/RegisterView.vue'
-import { canAccessProfile, isSuperadmin, isAuthenticated, isFlightAirline } from '@/lib/rbac';
+import { canAccessProfile, isSuperadmin, isAuthenticated, isFlightAirline, getCurrentUser, isAccomodationOwner, isRentalVendor, isTourPackageVendor } from '@/lib/rbac';
 import { toast } from 'vue-sonner'
 import { authGuard } from '@/guards/auth.guard'
+import EndUserView from '@/views/profile/EndUserView.vue'
+import DetailEndUserView from '@/views/profile/DetailEndUserView.vue'
+import EditEndUserView from '@/views/profile/EditEndUserView.vue'
+import CustomerView from '@/views/profile/CustomerView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -109,106 +113,32 @@ const router = createRouter({
       component: BookingStatisticView,
       meta: { requiresAuth: true }
     },
+    {
+      path: '/profiles',
+      name: 'profile',
+      component: EndUserView,
+      meta: { requiresAuth: true }
+    },
+    {
+      path: '/profiles/:id',
+      name: 'detail-profile',
+      component: DetailEndUserView,
+      meta: { requiresAuth: true }
+    },
+    {
+      path: '/profiles/:id/edit',
+      name: 'edit-profile',
+      component: EditEndUserView,
+      meta: { requiresAuth: true }
+    },
+    {
+      path: '/profiles/customer',
+      name: 'customer',
+      component: CustomerView,
+      meta: { requiresAuth: true }
+    },
   ],
 })
-
-
-// router.beforeEach((to, from, next) => {
-//   // Skip RBAC untuk public routes
-//   if (to.name === 'login' || to.name === 'register') {
-//     return next();
-//   }
-
-//   // ✅ RBAC rules - hanya untuk routes yang sudah ter-authentikasi
-//   if (to.path === '/airplanes' && !isSuperadmin() && !isFlightAirline()) {
-//     toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE');
-//     return next('/');
-//   }
-
-//   if (to.path === '/airplanes/create' && !isSuperadmin() && !isFlightAirline()) {
-//     toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE');
-//     return next('/');
-//   }
-
-//   if (to.path === '/profiles' && !isSuperadmin()) {
-//     toast.error('Forbidden - Required role: SUPERADMIN');
-//     return next('/');
-//   }
-
-//   if (to.path === '/profiles/add' && !isSuperadmin()) {
-//     toast.error('Forbidden - Required role: SUPERADMIN');
-//     return next('/');
-//   }
-
-//   if (to.path.startsWith('/profiles/') && to.params.id && !canAccessProfile(String(to.params.id))) {
-//     toast.error('Forbidden - Cannot access this profile');
-//     return next('/');
-//   }
-
-//   next();
-// });
-
-export default router
-
-// // Navigation guard for RBAC
-// router.beforeEach((to, _, next) => {
-//   const publicPaths = new Set(['/login', '/register'])
-//   const protectedPaths = ['/airplanes',
-//                           '/airplanes/create',
-//                           '/airplanes/:id/edit',
-//                           '/flights',
-//                           '/flights/:id',
-//                           '/flights/create',
-//                           '/flights/:id/edit',
-//                           '/bookings',
-//                           '/bookings/:id',
-//                           '/bookings/create',
-//                           '/bookings/:id/edit',
-//                           '/statistics/bookings',
-//                           ];
-//   const auth = isAuthenticated();
-
-//   if (!publicPaths.has(to.path) && !auth) {
-//     toast.error('Please login to access this page');
-
-//     const authLoginUrl = 'http://localhost:5173/login';
-//     const returnUrl = encodeURIComponent(window.location.origin + to.fullPath);
-//     window.location.replace(`${authLoginUrl}?redirect=${returnUrl}`);
-//     return; // Stop navigation
-//   }
-
- 
-//   if (auth) {
-//     // RBAC rules
-//     if (to.path === '/airplanes' && !isSuperadmin() && !isFlightAirline()) {
-//       toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE');
-//       return next('/');
-//     }
-
-//     if (to.path === '/airplanes/create' && !isSuperadmin() && !isFlightAirline()) {
-//       toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE');
-//       return next('/');
-//     }
-
-//     if (to.path === '/profiles' && !isSuperadmin()) {
-//       toast.error('Forbidden - Required role: SUPERADMIN');
-//       return next('/');
-//     }
-
-//     if (to.path === '/profiles/add' && !isSuperadmin()) {
-//       toast.error('Forbidden - Required role: SUPERADMIN');
-//       return next('/');
-//     }
-
-//     if (to.path.startsWith('/profiles/') && to.params.id && !canAccessProfile(String(to.params.id))) {
-//       toast.error('Forbidden - Cannot access this profile');
-//       return next('/');
-//     }
-//   }
-
-//   // ALLOW ACCESS
-//   next();
-// });
 
 router.beforeEach((to, from, next) => {
   const auth = isAuthenticated();
@@ -230,22 +160,55 @@ router.beforeEach((to, from, next) => {
 
   // RBAC rules (only after login)
   if (auth) {
+    // base url blom tau siapa yg boleh akses
+    // if (to.path == '/' && !isSuperadmin() && !isFlightAirline()) {
+    //   toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE');
+    //   return next('/');
+    // }
+
     if (to.path.startsWith('/airplanes') && !isSuperadmin() && !isFlightAirline()) {
       toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE');
       return next('/');
     }
 
-    if (to.path.startsWith('/profiles') && !isSuperadmin()) {
+    if (to.path === '/profiles' && !isSuperadmin()) {
       toast.error('Forbidden - Required role: SUPERADMIN');
       return next('/');
     }
 
-    if (to.path.startsWith('/profiles/') && to.params.id && !canAccessProfile(String(to.params.id))) {
-      toast.error('Forbidden - Cannot access this profile');
+    if (to.path === '/profiles/customer' && !isSuperadmin() && !isFlightAirline() && !isAccomodationOwner() && !isRentalVendor() && !isTourPackageVendor()) {
+      toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE');
       return next('/');
     }
+
+    if (to.path.startsWith('/profiles/') && to.params.id) {
+      const profileId = String(to.params.id);
+      const currentUser = getCurrentUser();
+
+      // SUPERADMIN bisa akses semua profile
+      if (isSuperadmin()) {
+        return next();
+      }
+
+      // User biasa hanya bisa akses profile sendiri
+      console.log("current user ", currentUser!.id)
+      console.log("profile to edit ", profileId)
+      if (currentUser && currentUser.id === profileId) {
+        return next(); // Pemilik profil diizinkan
+      } else {
+        toast.error('Forbidden - You can only access your own profile');
+        return next('/');
+      }
+    }
+
+    // if (to.path.startsWith('/profiles/') && to.params.id && !canAccessProfile(String(to.params.id))) {
+    //   toast.error('Forbidden - Cannot access this profile');
+    //   return next('/');
+    // }
   }
 
   next();
 });
+
+export default router
 

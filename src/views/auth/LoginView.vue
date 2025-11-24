@@ -9,7 +9,7 @@ const route = useRoute();
 const authStore = useAuthStore();
 
 const loginData = ref<LoginRequest>({
-    username: '',
+    email: '',
     password: '',
 });
 
@@ -29,54 +29,36 @@ const handleLogin = async () => {
 </script>
 
 <template>
-  <main class="w-full min-h-screen bg-pink-500/20 pt-24 py-10 px-4 overflow-y-auto">
-    <div
-      class="mx-auto w-full max-w-md bg-white shadow-lg rounded-2xl p-6 md:p-8 flex flex-col gap-4"
-    >
-      <h1 class="text-pink-600 font-bold text-2xl text-center">Login</h1>
-      
-      <form @submit.prevent="handleLogin" class="flex flex-col gap-4">
-        <div>
-          <label for="username" class="block text-sm font-medium text-gray-700 mb-2">
-            Username
-          </label>
-          <input
-            id="username"
-            v-model="loginData.username"
-            type="text"
-            required
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
-          />
-        </div>
-
-        <div>
-          <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
-            Password
-          </label>
-          <input
-            id="password"
-            v-model="loginData.password"
-            type="password"
-            required
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
-          />
-        </div>
-
-        <button
-          type="submit"
-          :disabled="authStore.loading"
-          class="w-full bg-pink-600 text-white py-2 px-4 rounded-lg hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-pink-500 disabled:opacity-50 font-medium"
-        >
-          {{ authStore.loading ? 'Logging in...' : 'Login' }}
-        </button>
-
-        <p class="text-center text-sm text-gray-600">
-          Don't have an account? 
-          <RouterLink to="/register" class="text-pink-600 hover:text-pink-700 font-medium">
-            Register
-          </RouterLink>
-        </p>
-      </form>
-    </div>
-  </main>
+  <section class="bg-gray-50">
+  <div class="flex flex-col items-center justify-center px-6 py-8 mx-auto md:h-screen lg:py-0">
+      <a href="#" class="flex items-center mb-6 text-2xl font-semibold text-gray-900">
+          TravelAPAP    
+      </a>
+      <div class="w-full bg-white rounded-lg shadow md:mt-0 sm:max-w-md xl:p-0">
+          <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
+              <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl">
+                  Sign in to your account
+              </h1>
+              <form @submit.prevent="handleLogin" class="space-y-4 md:space-y-6" action="#">
+                  <div>
+                      <label for="email" class="block mb-2 text-sm font-medium text-gray-900">Your email</label>
+                      <input v-model="loginData.email" type="email" name="email" id="email" class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5" placeholder="user@email.com" required>
+                  </div>
+                  <div>
+                      <label for="password" class="block mb-2 text-sm font-medium text-gray-900">Password</label>
+                      <input v-model="loginData.password" type="password" name="password" id="password" placeholder="••••••••" class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5" required>
+                  </div>
+                  
+                  <button type="submit" :disabled="authStore.loading" class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center">{{ authStore.loading ? 'Signing in...' : 'Sign in' }}</button>
+                  <p class="text-sm font-light text-gray-500">
+                      Don’t have an account yet? 
+                      <RouterLink to="/register" class="font-medium text-blue-600 hover:underline dark:text-blue-500">
+                        Register
+                      </RouterLink>
+                  </p>
+              </form>
+          </div>
+      </div>
+  </div>
+</section>  
 </template>

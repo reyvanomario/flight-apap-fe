@@ -5,7 +5,7 @@ withDefaults(defineProps<{
     type?: string;
     name?: string;
     placeholder?: string;
-    modelValue: string | number | Date;
+    modelValue: string | number | Date | number;
 }>(), {
     type: 'text',
     modelValue: '',

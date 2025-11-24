@@ -3,6 +3,8 @@ import { defineStore } from 'pinia'
 import axios from "axios";
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
+import { useRouter } from 'vue-router';
+import { getAuthToken, handleAuthError } from '@/lib/auth';
 
 const baseFlightUrl = import.meta.env.VITE_API_URL + '/flights';
 
@@ -16,9 +18,16 @@ export const useFlightStore = defineStore('flight', {
         async fetchFlights() {
             this.loading = true;
             this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
 
             try {
-                const response = await axios.get<CommonResponseInterface<Flight[]>>(baseFlightUrl);
+                const response = await axios.get<CommonResponseInterface<Flight[]>>(baseFlightUrl, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+
                 this.flights = response.data.data;
                 if (this.flights.length === 0) {
                     toast.warning('Data flight kosong')
@@ -28,6 +37,10 @@ export const useFlightStore = defineStore('flight', {
                 }
                 return response.data.data;
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+                
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat memuat flight: ${this.error}`);
             } finally {
@@ -38,10 +51,21 @@ export const useFlightStore = defineStore('flight', {
         async getFlightById(flightId: string) {
             this.loading = true;
             this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
+
             try {
-                const response = await axios.get<CommonResponseInterface<Flight>>(`${baseFlightUrl}/${flightId}`);
+                const response = await axios.get<CommonResponseInterface<Flight>>(`${baseFlightUrl}/${flightId}`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
                 return response.data.data;
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat memuat flight: ${this.error}`);
                 return null;
@@ -53,10 +77,17 @@ export const useFlightStore = defineStore('flight', {
         async createFlight(flightData: FlightRequest) {
             this.loading = true;
             this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
 
             try {
                 console.log('🚀 Sending to backend:', flightData)
-                const response = await axios.post<CommonResponseInterface<Flight>>(`${baseFlightUrl}/create`, flightData);
+                const response = await axios.post<CommonResponseInterface<Flight>>(`${baseFlightUrl}/create`, flightData, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+
                 console.log('Backend response:', response.data)
                 if (response.status === 201) {
                     this.flights.push(response.data.data);
@@ -69,6 +100,10 @@ export const useFlightStore = defineStore('flight', {
                 }
             }
             catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat membuat flight: ${this.error}`);
             } finally {
@@ -79,9 +114,15 @@ export const useFlightStore = defineStore('flight', {
         async updateFlight(flightData: UpdateFlightRequest) {
             this.loading = true;
             this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
 
             try {
-                const response = await axios.put<CommonResponseInterface<Flight>>(`${baseFlightUrl}/${flightData.id}/update`, flightData);
+                const response = await axios.put<CommonResponseInterface<Flight>>(`${baseFlightUrl}/${flightData.id}/update`, flightData, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
 
                 if (response.status === 200) {
                     toast.success('Flight berhasil diperbarui')
@@ -94,6 +135,10 @@ export const useFlightStore = defineStore('flight', {
                     toast.warning('Flight tidak ditemukan: Data flight yang akan diperbarui tidak ditemukan.')
                 }
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat memperbarui flight: ${this.error}`);
 
@@ -104,8 +149,16 @@ export const useFlightStore = defineStore('flight', {
         async deleteFlight(flightId: string) {
             this.loading = true;
             this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
+
             try {
-                const response = await axios.delete<CommonResponseInterface<Flight>>(`${baseFlightUrl}/${flightId}/delete`);
+                const response = await axios.delete<CommonResponseInterface<Flight>>(`${baseFlightUrl}/${flightId}/delete`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+
                 if (response.status === 200) {
                     await this.fetchFlights();
                     toast.success('Flight berhasil dihapus: Data flight telah berhasil dihapus.');
@@ -115,6 +168,10 @@ export const useFlightStore = defineStore('flight', {
                     toast.warning('Flight tidak ditemukan: Data flight yang akan dihapus tidak ditemukan.');
                 }
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat menghapus flight: ${this.error}`);
             } finally {
@@ -131,6 +188,8 @@ export const useFlightStore = defineStore('flight', {
         }) {
             this.loading = true;
             this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
 
             try {
                 const queryParams = new URLSearchParams();
@@ -143,7 +202,11 @@ export const useFlightStore = defineStore('flight', {
                 if (params.flightNumber) queryParams.append('flightNumber', params.flightNumber);
 
                 const url = `${baseFlightUrl}?${queryParams.toString()}`;
-                const response = await axios.get<CommonResponseInterface<Flight[]>>(url);
+                const response = await axios.get<CommonResponseInterface<Flight[]>>(url, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
 
                 this.flights = response.data.data;
                 if (this.flights.length === 0) {
@@ -153,6 +216,10 @@ export const useFlightStore = defineStore('flight', {
                 }
                 return response.data.data;
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat mencari flight: ${this.error}`);
             } finally {

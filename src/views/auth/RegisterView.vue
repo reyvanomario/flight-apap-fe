@@ -30,73 +30,87 @@ const handleRegister = async () => {
 </script>
 
 <template>
-  <main class="w-full min-h-screen bg-pink-500/20 pt-24 py-10 px-4 overflow-y-auto">
-    <div
-      class="mx-auto w-full max-w-3xl bg-white shadow-lg rounded-2xl p-6 md:p-8 flex flex-col gap-4"
-    >
-      <h1 class="text-pink-600 font-bold text-xl">Register</h1>
-      
-      <form @submit.prevent="handleRegister" class="flex flex-col gap-6 py-4">
-        <div class="grid grid-cols-2 gap-4">
-          <VInput 
-            v-model="profileModel.username" 
-            id="username" 
-            name="username" 
-            label="Username" 
-            required
-          />
-          <VInput 
-            v-model="profileModel.password" 
-            id="password" 
-            name="password" 
-            type="password" 
-            label="Password" 
-            required
-          />
-        </div>
+  <section class="bg-gray-50 mt-6">
+  <div class="flex flex-col items-center justify-center px-6 py-8 mx-auto md:h-screen lg:py-0">
+      <a href="#" class="flex items-center mb-6 text-2xl font-semibold text-gray-900">
+          TravelAPAP    
+      </a>
+      <div class="w-full bg-white rounded-lg shadow md:mt-0 sm:max-w-md xl:p-0">
+          <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
+              <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl">
+                  Create an account
+              </h1>
+              <form @submit.prevent="handleRegister" class="space-y-4 md:space-y-6" action="#">
+                <div>
+                  <label for="username" class="block mb-2 text-sm font-medium text-gray-900">Your username</label>
+                  <VInput 
+                    v-model="profileModel.username" 
+                    id="username" 
+                    name="username" 
+                    required
+                  />
+                </div>
 
-        <div class="grid grid-cols-2 gap-4">
-          <VInput v-model="profileModel.name" id="name" name="name" label="Nama" required />
-          <VInput v-model="profileModel.email" id="email" name="email" type="email" label="Email" required />
-        </div>
+                <div>
+                  <label for="username" class="block mb-2 text-sm font-medium text-gray-900">Your name</label>
+                  <VInput v-model="profileModel.name" id="name" name="name" required />
+                </div>
+                
+                <div>
+                    <label for="email" class="block mb-2 text-sm font-medium text-gray-900">Your email</label>
+                    <VInput v-model="profileModel.email" id="email" name="email" type="email" required />
+                </div>
+                <div>
+                    <label for="password" class="block mb-2 text-sm font-medium text-gray-900">Password</label>
+                    <VInput 
+                      v-model="profileModel.password" 
+                      id="password" 
+                      name="password" 
+                      type="password" 
+                      required
+                    />
+                </div>
 
-        <div class="grid grid-cols-2 gap-4">
-          <VSelect id="roleName" name="roleName" label="Role" v-model="profileModel.roleName" required>
-            <option value="" disabled>Select Role</option>
-            <option value="ACCOMMODATION_OWNER">Accomodation Owner</option>
-            <option value="FLIGHT_AIRLINE">Flight Airline</option>
-            <option value="CUSTOMER">Customer</option>
-            <option value="TOUR_PACKAGE_VENDOR">Tour Package Vendor</option>
-            <option value="RENTAL_VENDOR">Rental Vendor</option>
-          </VSelect>
+                <div>
+                    <label for="role" class="block mb-2 text-sm font-medium text-gray-900">Select Role</label>
+                    <VSelect id="roleName" name="roleName" v-model="profileModel.roleName" required>
+                    <option value="" disabled>Select Role</option>
+                    <option value="ACCOMMODATION_OWNER">Accomodation Owner</option>
+                    <option value="FLIGHT_AIRLINE">Flight Airline</option>
+                    <option value="CUSTOMER">Customer</option>
+                    <option value="TOUR_PACKAGE_VENDOR">Tour Package Vendor</option>
+                    <option value="RENTAL_VENDOR">Rental Vendor</option>
+                  </VSelect>
+                </div>
 
-          <VSelect id="gender" name="gender" label="Jenis Kelamin" v-model="profileModel.gender" required>
-            <option value="">Select Gender</option>
-            <option :value="true">Male</option>
-            <option :value="false">Female</option>
-          </VSelect>
-        </div>
-
-
-        <div class="flex justify-end gap-2 pt-4">
-          <VButton
-            @click="router.push('/login')"
-            type="button"
-            class="bg-slate-600 hover:bg-slate-800 text-white"
-          >
-            Kembali ke Login
-          </VButton>
-          <VButton 
-            type="submit" 
-            class="bg-pink-600 hover:bg-pink-800 text-white"
-            :disabled="userProfileStore.loading"
-          >
-            {{ userProfileStore.loading ? 'Registering...' : 'Register' }}
-          </VButton>
-        </div>
-      </form>
-    </div>
-  </main>
+                <div>
+                    <label for="gender" class="block mb-2 text-sm font-medium text-gray-900">Select Gender</label>
+                    <VSelect id="gender" name="gender" label="Jenis Kelamin" v-model="profileModel.gender" required>
+                      <option value="">Select Gender</option>
+                      <option :value="true">Male</option>
+                      <option :value="false">Female</option>
+                    </VSelect>
+                </div>
+                
+                
+                <button type="submit" class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center" :disabled="userProfileStore.loading">
+            
+                  Create an account
+                </button>
+                <p class="text-sm font-light text-gray-500">
+                  Already have an account?
+                  <RouterLink
+                    to="/login"
+                    class="font-medium text-blue-600 hover:underline"
+                  >
+                    Login here
+                  </RouterLink>
+                </p>
+              </form>
+          </div>
+      </div>
+  </div>
+</section>
 </template>
 
 
