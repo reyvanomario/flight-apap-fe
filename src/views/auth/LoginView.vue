@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth/auth.store';
 import type { LoginRequest } from '@/interfaces/auth.interface';
+import { toast } from 'vue-sonner';
 
 const router = useRouter();
 const route = useRoute();
@@ -17,12 +18,39 @@ const handleLogin = async () => {
     await authStore.login(loginData.value);
 
     if (!authStore.error) {
+        if (!authStore.token || !authStore.user) {
+            console.error('Token or user data is missing after login');
+            toast.error('Authentication failed - missing data');
+            return;
+        }
+        
         const redirectQuery = route.query.redirect;
-        const redirect =
-          typeof redirectQuery === 'string'
-            ? redirectQuery
-            : '/';
-        router.push(redirect);
+        if (redirectQuery && typeof redirectQuery === 'string') {
+            try {
+                const decodedUrl = decodeURIComponent(redirectQuery);
+                
+                // PASS TOKEN & USER DATA VIA URL
+                const url = new URL(decodedUrl);
+                
+                // Encode data untuk security
+                const encodedToken = encodeURIComponent(authStore.token);
+                const encodedUser = encodeURIComponent(JSON.stringify(authStore.user));
+                
+                url.searchParams.set('token', encodedToken);
+                url.searchParams.set('user', encodedUser);
+                url.searchParams.set('source', 'auth_app');
+                url.searchParams.set('timestamp', Date.now().toString());
+                
+                console.log('🔐 Redirecting with auth data');
+                window.location.href = url.toString();
+                
+            } catch (error) {
+                console.error('Invalid redirect URL:', error);
+                router.push('/');
+            }
+        } else {
+            router.push('/');
+        }
     }
 };
 

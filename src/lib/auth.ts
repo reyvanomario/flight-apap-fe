@@ -84,3 +84,41 @@ export async function handleAuthError(statusCode: number, router: any): Promise<
         router.push('/');
     }
 }
+
+/**
+ * Sets the authentication token in localStorage.
+ * @param token - The JWT token to store.
+ */
+export function setAuthToken(token: string): void {
+    try {
+        if (!token || typeof token !== 'string') {
+            console.error('Invalid token provided to setAuthToken');
+            return;
+        }
+        setLocalStorage('token', token);
+
+    } catch (error) {
+        console.error('Failed to set auth token:', error);
+    }
+}
+
+/**
+ * Sets the user data in localStorage.
+ * @param user - The user object to store.
+ */
+export function setUserData(user: CurrentUser): void {
+    try {
+        if (!user || typeof user !== 'object') {
+            return;
+        }
+
+        // Validasi field yang required
+        if (!user.id || !user.email || !user.roleName) {
+            return;
+        }
+
+        setLocalStorage('user', user);
+    } catch (error) {
+        console.error('Failed to set user data:', error);
+    }
+}
