@@ -30,7 +30,7 @@ const getLinkClass = (path: string) => route.path === path ? "text-blue-600" : "
             <RouterLink to="/profiles" :class="getLinkClass('/profiles')" v-if="isSuperadmin()">All End Users</RouterLink>
         </li>
         <li>
-            <RouterLink to="/profiles/customer" :class="getLinkClass('/profile/customers')" v-if="!isCustomer()">All Customers</RouterLink>
+            <RouterLink to="/profiles/customer" :class="getLinkClass('/profiles/customer')" v-if="!isCustomer()">All Customers</RouterLink>
         </li>
         <li>
             <RouterLink :to="`/profiles/${userId}`" :class="getLinkClass(`/profiles/${userId}`)" v-if="!isSuperadmin() && userId">My Profile</RouterLink>
