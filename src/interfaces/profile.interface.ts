@@ -21,6 +21,19 @@ export interface EndUserRequest {
     email: string;
     username?: string;
     password?: string;
+    phone?: string;
+    listOfLocations?: string[];
+}
+
+export interface RentalVendorRequest {
+    id?: string;
+    name: string;
+    gender: boolean;
+    email: string;
+    username?: string;
+    password?: string;
+    phone: string;
+    listOfLocations: string[];
 }
 
 export interface UpdateEndUserRequest {
@@ -31,8 +44,11 @@ export interface UpdateEndUserRequest {
     username: string;
     roleName: string;
     password?: string;  
-    saldo?: number;     
+    saldo?: number; 
+    phone?: string;
+    listOfLocations?: string[];    
 }
+
 
 export interface CurrentUser {
     id: string;

@@ -11,13 +11,16 @@ const router = useRouter();
 
 const userProfileStore = useProfileStore();
 
-const profileModel = reactive<EndUserRequest & { username: string; password: string; roleName: string }>({
+const profileModel = reactive<EndUserRequest & { username: string; password: string; roleName: string; phone: string;listOfLocations: string[]; }>({
     name: '',
     email: '',
     gender: true,
     username: '',
     password: '',
     roleName: '',
+    phone: '',
+    listOfLocations: ['']
+
 })
 
 const handleRegister = async () => {
@@ -74,18 +77,63 @@ const handleRegister = async () => {
                 <div>
                     <label for="role" class="block mb-2 text-sm font-medium text-gray-900">Select Role</label>
                     <VSelect id="roleName" name="roleName" v-model="profileModel.roleName" required>
-                    <option value="" disabled>Select Role</option>
-                    <option value="ACCOMMODATION_OWNER">Accomodation Owner</option>
-                    <option value="FLIGHT_AIRLINE">Flight Airline</option>
-                    <option value="CUSTOMER">Customer</option>
-                    <option value="TOUR_PACKAGE_VENDOR">Tour Package Vendor</option>
-                    <option value="RENTAL_VENDOR">Rental Vendor</option>
-                  </VSelect>
+                      <option value="" disabled>Select Role</option>
+                      <option value="ACCOMMODATION_OWNER">Accomodation Owner</option>
+                      <option value="FLIGHT_AIRLINE">Flight Airline</option>
+                      <option value="CUSTOMER">Customer</option>
+                      <option value="TOUR_PACKAGE_VENDOR">Tour Package Vendor</option>
+                      <option value="RENTAL_VENDOR">Rental Vendor</option>
+                    </VSelect>
                 </div>
+
+                <!-- Field Phone -->
+                <div v-if="profileModel.roleName === 'RENTAL_VENDOR'">
+                  <label class="block mb-2 text-sm font-medium text-gray-900">Phone</label>
+                  <VInput
+                    id="phone"
+                    v-model="profileModel.phone"
+                    placeholder="Phone number"
+                    required
+                  />
+                </div>
+
+                <!-- Field List of Locations -->
+                <div v-if="profileModel.roleName === 'RENTAL_VENDOR'">
+                  <label class="block mb-2 text-sm font-medium text-gray-900">List of Locations</label>
+
+                  <div v-for="(loc, index) in profileModel.listOfLocations" :key="index" class="flex items-center gap-2 mb-2">
+                    <VInput
+                      id="listOfLocations"
+                      v-model="profileModel.listOfLocations[index]!"
+                      placeholder="Enter a location"
+                      required
+                    />
+
+                    <!-- Remove field button -->
+                    <button
+                      type="button"
+                      class="text-red-600"
+                      @click="profileModel.listOfLocations.splice(index, 1)"
+                      v-if="profileModel.listOfLocations.length > 1"
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  <!-- Add field button -->
+                  <button
+                    type="button"
+                    class="px-2 py-1 text-sm bg-gray-200 rounded"
+                    @click="profileModel.listOfLocations.push('')"
+                  >
+                    + Add Location
+                  </button>
+                </div>
+
 
                 <div>
                     <label for="gender" class="block mb-2 text-sm font-medium text-gray-900">Select Gender</label>
-                    <VSelect id="gender" name="gender" label="Jenis Kelamin" v-model="profileModel.gender" required>
+                    <VSelect id="gender" name="gender" v-model="profileModel.gender" required>
                       <option value="">Select Gender</option>
                       <option :value="true">Male</option>
                       <option :value="false">Female</option>

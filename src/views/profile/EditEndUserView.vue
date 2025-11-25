@@ -20,6 +20,8 @@ const profileModel = reactive<EndUserRequest & {
   password: string; 
   roleName: string;
   saldo?: number;
+  phone?: string;
+  listOfLocations?: string[];
 }>({
   name: '',
   email: '',
@@ -27,7 +29,9 @@ const profileModel = reactive<EndUserRequest & {
   username: '',
   password: '',
   roleName: '',
-  saldo: 0
+  saldo: 0,
+  phone: '',
+  listOfLocations: ['']
 })
 
 
@@ -52,6 +56,11 @@ onMounted(async () => {
   if (existingUser.roleName === 'CUSTOMER' && existingUser.saldo !== undefined) {
     profileModel.saldo = existingUser.saldo
   }
+
+  if (existingUser.roleName === 'RENTAL_VENDOR' && existingUser.phone !== undefined && existingUser.listOfLocations !== undefined) {
+    profileModel.phone = existingUser.phone
+    profileModel.listOfLocations = existingUser.listOfLocations
+  }
 })
 
 const updateProfile = async () => {
@@ -66,7 +75,9 @@ const updateProfile = async () => {
     // Password hanya dikirim jika diisi dan user adalah pemilik
     password: isOwnProfile.value && profileModel.password ? profileModel.password : undefined,
     // Saldo hanya dikirim jika superadmin dan user adalah customer
-    saldo: isSuperadmin() && profileModel.roleName === 'CUSTOMER' ? profileModel.saldo : undefined
+    saldo: isSuperadmin() && profileModel.roleName === 'CUSTOMER' ? profileModel.saldo : undefined,
+    phone: profileModel.roleName === 'RENTAL_VENDOR' ? profileModel.phone : undefined,
+    listOfLocations: profileModel.roleName === 'RENTAL_VENDOR' ? profileModel.listOfLocations : undefined
   }
 
   const result = await profileStore.updateProfile(bodyRequest)
@@ -164,6 +175,49 @@ const updateProfile = async () => {
                 Only superadmin can update saldo
               </p>
             </div>
+
+            <div v-if="profileModel.roleName === 'RENTAL_VENDOR'">
+              <label for="saldo" class="block mb-2 text-sm font-medium text-gray-900">Phone</label>
+              <VInput 
+                v-model="profileModel.phone!" 
+                id="phone" 
+                name="phone" 
+                type="string" 
+              />
+            </div>
+
+            <!-- Field List of Locations -->
+                <div v-if="profileModel.roleName === 'RENTAL_VENDOR'">
+                  <label class="block mb-2 text-sm font-medium text-gray-900">List of Locations</label>
+
+                  <div v-for="(loc, index) in profileModel.listOfLocations" :key="index" class="flex items-center gap-2 mb-2">
+                    <VInput
+                      id="listOfLocations"
+                      v-model="profileModel.listOfLocations![index]!"
+                      placeholder="Enter a location"
+                      required
+                    />
+
+                    <!-- Remove field button -->
+                    <button
+                      type="button"
+                      class="text-red-600"
+                      @click="profileModel.listOfLocations!.splice(index, 1)"
+                      v-if="profileModel.listOfLocations!.length > 1"
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  <!-- Add field button -->
+                  <button
+                    type="button"
+                    class="px-2 py-1 text-sm bg-gray-200 rounded"
+                    @click="profileModel.listOfLocations!.push('')"
+                  >
+                    + Add Location
+                  </button>
+                </div>
 
             <div>
               <label for="gender" class="block mb-2 text-sm font-medium text-gray-900">Gender</label>
