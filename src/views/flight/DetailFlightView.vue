@@ -6,6 +6,7 @@ import { useFlightStore } from '@/stores/flight/flight.store'
 import { useAirportStore } from '@/stores/airport/airport.store'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import VDeleteFlightButton from '@/components/flight/VDeleteFlightButton.vue'
+import { isSuperadmin, isFlightAirline } from '@/lib/rbac'
 
 const route = useRoute()
 const router = useRouter()
@@ -460,7 +461,7 @@ onMounted(async () => {
 
             <!-- Action Buttons -->
             <div class="flex justify-end space-x-4 border-t pt-6">
-              <RouterLink :to="`/flights/${flightId}/edit`">
+              <RouterLink :to="`/flights/${flightId}/edit`" v-if="isSuperadmin() || isFlightAirline()">
                 <VButton 
                   class="bg-blue-500 hover:bg-blue-600 text-white font-medium px-6 py-2 rounded transition-colors"
                 >
@@ -473,7 +474,7 @@ onMounted(async () => {
               >
                 Book Flight
               </VButton>
-              <VDeleteFlightButton v-if="canDeleteFlight(flight)" :flightId=flight.id :flight="flight"></VDeleteFlightButton>
+              <VDeleteFlightButton v-if="canDeleteFlight(flight) && (isSuperadmin() || isFlightAirline())" :flightId=flight.id :flight="flight"></VDeleteFlightButton>
 
             </div>
           </div>

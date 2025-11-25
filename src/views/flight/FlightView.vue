@@ -8,6 +8,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import VDeleteFlightButton from '@/components/flight/VDeleteFlightButton.vue'
 import VSelect from '@/components/common/VSelect.vue'
 import VInput from '@/components/common/VInput.vue'
+import { isSuperadmin, isFlightAirline } from '@/lib/rbac'
 
 const route = useRoute()
 const router = useRouter()
@@ -580,7 +581,7 @@ onMounted(async () => {
                   Detail
                 </VButton>
               </RouterLink>
-              <RouterLink :to="`/flights/${flight?.id}/edit`" >
+              <RouterLink v-if="isSuperadmin() || isFlightAirline()" :to="`/flights/${flight?.id}/edit`" >
                 <VButton 
                   v-if="canDeleteFlight(flight)"
                   class="bg-yellow-500 hover:bg-yellow-600 text-white font-medium px-4 py-2 rounded transition-colors"
@@ -625,7 +626,7 @@ onMounted(async () => {
                 </template>
               </template>
    
-              <VDeleteFlightButton v-if="canDeleteFlight(flight)" :flightId=flight.id :flight="flight"></VDeleteFlightButton>
+              <VDeleteFlightButton v-if="canDeleteFlight(flight) && (isSuperadmin() || isFlightAirline())" :flightId=flight.id :flight="flight"></VDeleteFlightButton>
             </div>
           </div>
         </div>

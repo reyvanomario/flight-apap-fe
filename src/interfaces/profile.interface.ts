@@ -9,7 +9,9 @@ export interface EndUser {
     updatedAt: string;
     isDeleted: boolean;
     roleName: string;
-    saldo?: number
+    saldo?: number;
+    phone?: string;
+    listOfLocations?: string[];
 }
 
 export interface EndUserRequest {

@@ -95,6 +95,18 @@ onMounted(async () => {
                     Rp {{ profile?.saldo?.toLocaleString('id-ID') || '0' }}
                   </p>
                 </div>
+                <div v-if="profile?.roleName === 'RENTAL_VENDOR' && profile?.phone !== undefined">
+                  <label class="block text-sm font-medium text-gray-500 mb-1">Phone</label>
+                  <p class="text-gray-900 font-medium">
+                    {{ profile?.phone }}
+                  </p>
+                </div>
+                <div v-if="profile?.roleName === 'RENTAL_VENDOR' && profile?.listOfLocations !== undefined">
+                  <label class="block text-sm font-medium text-gray-500 mb-1">Available Locations</label>
+                  <p class="text-gray-900 font-medium">
+                    {{ profile.listOfLocations.join(', ') }}
+                  </p>
+                </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-500 mb-1">User Role</label>
                   <p class="text-gray-900 font-medium">{{ profile?.roleName || '-' }}</p>

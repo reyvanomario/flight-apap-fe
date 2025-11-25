@@ -14,7 +14,7 @@ import EditBookingView from '@/views/booking/EditBookingView.vue'
 import BookingStatisticView from '@/views/statistic/BookingStatisticView.vue'
 import LoginView from '@/views/auth/LoginView.vue'
 import RegisterView from '@/views/auth/RegisterView.vue'
-import { canAccessProfile, isSuperadmin, isAuthenticated, isFlightAirline, getCurrentUser, isAccomodationOwner, isRentalVendor, isTourPackageVendor } from '@/lib/rbac';
+import { canAccessProfile, isSuperadmin, isAuthenticated, isFlightAirline, getCurrentUser, isAccomodationOwner, isRentalVendor, isTourPackageVendor, isCustomer } from '@/lib/rbac';
 import { toast } from 'vue-sonner'
 import { authGuard } from '@/guards/auth.guard'
 import EndUserView from '@/views/profile/EndUserView.vue'
@@ -177,7 +177,7 @@ router.beforeEach((to, from, next) => {
     }
 
     if (to.path === '/profiles/customer' && !isSuperadmin() && !isFlightAirline() && !isAccomodationOwner() && !isRentalVendor() && !isTourPackageVendor()) {
-      toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE');
+      toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE or ACCOMODATION_OWNER or RENTAL_VENDOR or TOUR_PACKAGE_VENDOR');
       return next('/');
     }
 
@@ -199,6 +199,11 @@ router.beforeEach((to, from, next) => {
         toast.error('Forbidden - You can only access your own profile');
         return next('/');
       }
+    }
+
+    if (to.path === '/flights' && !isSuperadmin() && !isFlightAirline() && !isCustomer()) {
+      toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE or CUSTOMER');
+      return next('/');
     }
 
     // if (to.path.startsWith('/profiles/') && to.params.id && !canAccessProfile(String(to.params.id))) {
