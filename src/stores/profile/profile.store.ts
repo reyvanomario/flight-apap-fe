@@ -35,9 +35,9 @@ export const useProfileStore = defineStore('profile', {
                 if (this.profiles.length === 0) {
                     toast.warning('Data profil kosong')
                 }
-                else {
-                    toast.success('Data profil berhasil dimuat')
-                }
+                // else {
+                //     toast.success('Data profil berhasil dimuat')
+                // }
                 return response.data.data;
             } catch (error) {
                 if (axios.isAxiosError(error) && error.response) {
@@ -69,9 +69,9 @@ export const useProfileStore = defineStore('profile', {
                 if (this.profiles.length === 0) {
                     toast.warning('Data profil kosong')
                 }
-                else {
-                    toast.success('Data profil berhasil dimuat')
-                }
+                // else {
+                //     toast.success('Data profil berhasil dimuat')
+                // }
                 return response.data.data;
             } catch (error) {
                 if (axios.isAxiosError(error) && error.response) {

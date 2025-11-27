@@ -29,12 +29,12 @@ export const useFlightStore = defineStore('flight', {
                 });
 
                 this.flights = response.data.data;
-                if (this.flights.length === 0) {
-                    toast.warning('Data flight kosong')
-                }
-                else {
-                    toast.success('Data flight berhasil dimuat')
-                }
+                // if (this.flights.length === 0) {
+                //     toast.warning('Data flight kosong')
+                // }
+                // else {
+                //     toast.success('Data flight berhasil dimuat')
+                // }
                 return response.data.data;
             } catch (error) {
                 if (axios.isAxiosError(error) && error.response) {
@@ -225,7 +225,43 @@ export const useFlightStore = defineStore('flight', {
             } finally {
                 this.loading = false;
             }
-        }
+        },
+        async fetchFlightReminder(interval: number, customerId?: string) {
+            this.loading = true;
+            this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
 
+            try {
+                const params: any = { interval };
+                if (customerId) {
+                    params.customerId = customerId;
+                }
+
+                const response = await axios.get<CommonResponseInterface<Flight[]>>(`${baseFlightUrl}/reminder`, {
+                    params,
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+
+                this.flights = response.data.data;
+                if (this.flights.length === 0) {
+                    toast.warning('No upcoming flights found.');
+                } else {
+                    toast.success(`Found ${this.flights.length} upcoming flights`);
+                }
+                return response.data.data;
+            } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
+                this.error = error instanceof Error ? error.message : 'Unknown error';
+                toast.error(`Error fetching flight reminders: ${this.error}`);
+            } finally {
+                this.loading = false;
+            }
+        },
     }
 })

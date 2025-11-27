@@ -348,7 +348,7 @@ onMounted(async () => {
           </div>
 
           <!-- Active status -->
-          <div>
+          <div v-if="isSuperadmin() || isFlightAirline()">
             <label class="block text-sm font-medium text-gray-700 mb-1">Active/Inactive</label>
             <VSelect id="activeStatus"
               v-model="searchParams.activeStatus"

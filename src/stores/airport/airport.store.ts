@@ -31,9 +31,9 @@ export const useAirportStore = defineStore('airport', {
                 if (this.airports.length === 0) {
                     toast.warning('Data airport kosong')
                 }
-                else {
-                    toast.success('Data airport berhasil dimuat')
-                }
+                // else {
+                //     toast.success('Data airport berhasil dimuat')
+                // }
                 return response.data.data;
             } catch (error) {
                 if (axios.isAxiosError(error) && error.response) {

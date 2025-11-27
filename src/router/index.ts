@@ -21,6 +21,7 @@ import EndUserView from '@/views/profile/EndUserView.vue'
 import DetailEndUserView from '@/views/profile/DetailEndUserView.vue'
 import EditEndUserView from '@/views/profile/EditEndUserView.vue'
 import CustomerView from '@/views/profile/CustomerView.vue'
+import FlightReminder from '@/views/flight/FlightReminder.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -137,6 +138,12 @@ const router = createRouter({
       component: CustomerView,
       meta: { requiresAuth: true }
     },
+    {
+      path: '/flights/reminder',
+      name: 'FlightReminder',
+      component: FlightReminder,
+      meta: { requiresAuth: true }
+    }
   ],
 })
 

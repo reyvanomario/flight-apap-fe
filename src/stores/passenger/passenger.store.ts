@@ -33,9 +33,9 @@ export const usePassengerStore = defineStore('passenger', {
                 if (this.passengers.length === 0) {
                     toast.warning('Data passenger kosong')
                 }
-                else {
-                    toast.success('Data passenger berhasil dimuat')
-                }
+                // else {
+                //     toast.success('Data passenger berhasil dimuat')
+                // }
                 return response.data.data;
             } catch (error) {
                 if (axios.isAxiosError(error) && error.response) {

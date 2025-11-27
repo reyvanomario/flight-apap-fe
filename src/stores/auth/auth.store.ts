@@ -7,7 +7,9 @@ import { toast } from "vue-sonner";
 
 import {
     setLocalStorage,
-    clearLocalStorage
+    clearLocalStorage,
+    getAuthToken,
+    getCurrentUser
 } from '@/lib/auth';
 
 const basePostUrl = import.meta.env.VITE_API_URL + '/auth';
@@ -15,12 +17,21 @@ const basePostUrl = import.meta.env.VITE_API_URL + '/auth';
 export const useAuthStore = defineStore('auth', {
     state: () => ({
         user: null as CurrentUser | null,
-        token: null as string | null,
+        token: getAuthToken() as string as string | null,
         loading: false,
         error: null as string | null,
+        initialized: false,
     }),
 
     actions: {
+        async initialize() {
+            if (this.initialized) return;
+
+            this.token = getAuthToken();
+            this.user = getCurrentUser();
+            this.initialized = true;
+        },
+        
         async login(payload: LoginRequest) {
             try {
                 this.loading = true;
@@ -41,6 +52,8 @@ export const useAuthStore = defineStore('auth', {
 
                 setLocalStorage('token', this.token);
                 setLocalStorage('user', this.user);
+
+                this.initialized = true;
             } catch (error) {
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error('Invalid credentials or user not found.');

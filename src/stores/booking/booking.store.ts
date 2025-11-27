@@ -7,10 +7,12 @@ import { useRouter } from 'vue-router';
 import { getAuthToken, handleAuthError } from '@/lib/auth';
 
 const baseBookingUrl = import.meta.env.VITE_API_URL + '/bookings';
+const baseStatisticsUrl = import.meta.env.VITE_API_URL + '/booking-statistic';
 
 export const useBookingStore = defineStore('booking', {
     state: () => ({
         bookings: [] as Booking[],
+        statistics: null as any,
         loading: false,
         error: null as null | string,
     }),
@@ -32,9 +34,9 @@ export const useBookingStore = defineStore('booking', {
                 if (this.bookings.length === 0) {
                     toast.warning('Data booking kosong')
                 }
-                else {
-                    toast.success('Data booking berhasil dimuat')
-                }
+                // else {
+                //     toast.success('Data booking berhasil dimuat')
+                // }
                 return response.data.data;
             } catch (error) {
                 if (axios.isAxiosError(error) && error.response) {
@@ -272,6 +274,76 @@ export const useBookingStore = defineStore('booking', {
             } finally {
                 this.loading = false;
             }
-        }
+        },
+        async fetchBookingStatistics(filters: { month?: string; year?: string; status?: string }) {
+            this.loading = true;
+            this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
+
+            try {
+                const params: any = {}
+
+                if (filters.month) params.month = parseInt(filters.month)
+                if (filters.year) params.year = parseInt(filters.year)
+                if (filters.status && filters.status !== 'all') {
+                    params.status = parseInt(filters.status)
+                }
+
+                const response = await axios.get<CommonResponseInterface<any>>(baseStatisticsUrl, {
+                    params,
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+
+                this.statistics = response.data.data;
+                return response.data.data;
+            } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
+                this.error = error instanceof Error ? error.message : 'Unknown error';
+                toast.error(`Error saat memuat statistik booking: ${this.error}`);
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async fetchBookingChartData(filters: { month?: string; year?: string; status?: string }) {
+            this.loading = true;
+            this.error = null;
+            const router = useRouter();
+            const token = getAuthToken();
+
+            try {
+                const params: any = {}
+
+                if (filters.month) params.month = parseInt(filters.month)
+                if (filters.year) params.year = parseInt(filters.year)
+                if (filters.status && filters.status !== 'all') {
+                    params.status = parseInt(filters.status)
+                }
+
+                const response = await axios.get<CommonResponseInterface<any>>(`${baseStatisticsUrl}/chart`, {
+                    params,
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+
+                return response.data.data;
+            } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
+                this.error = error instanceof Error ? error.message : 'Unknown error';
+                toast.error(`Error saat memuat data chart booking: ${this.error}`);
+            } finally {
+                this.loading = false;
+            }
+        },
     }
 })

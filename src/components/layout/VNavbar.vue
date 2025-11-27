@@ -3,11 +3,26 @@ import { RouterLink, useRoute } from 'vue-router';
 import { getCurrentUser } from '@/lib/auth';
 import { isSuperadmin, isAuthenticated, isCustomer } from '@/lib/rbac';
 import VLogoutButton from '../auth/VLogoutButton.vue';
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
+import { useAuthStore } from '@/stores/auth/auth.store';
+import { storeToRefs } from 'pinia';
 
 const route = useRoute()
-const currentUser = computed(() => getCurrentUser())
-const userId = computed(() => currentUser.value?.id)
+const authStore = useAuthStore()
+
+const { user, loading: authLoading } = storeToRefs(authStore)
+
+// Initialize auth store saat komponen mounted
+onMounted(async () => {
+  await authStore.initialize()
+})
+
+
+const userId = computed(() => {
+  console.log('Auth Store User:', user.value) 
+  console.log('User ID:', user.value?.id) 
+  return user.value?.id
+})
 
 const getLinkClass = (path: string) => route.path === path ? "text-blue-600" : "text-white hover:text-blue-500"
 </script>
@@ -43,6 +58,9 @@ const getLinkClass = (path: string) => route.path === path ? "text-blue-600" : "
         </li>
         <li>
             <RouterLink to="/bookings" :class="getLinkClass('/bookings')">Flight Bookings</RouterLink>
+        </li>
+        <li>
+            <RouterLink to="/flights/reminder" :class="getLinkClass('/flights/reminder')">Flight Reminder</RouterLink>
         </li>
         <li>
             <RouterLink to="/statistics/bookings" :class="getLinkClass('/statistics/bookings')">Booking Statistics</RouterLink>

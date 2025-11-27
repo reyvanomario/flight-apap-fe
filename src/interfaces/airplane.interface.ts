@@ -1,6 +1,7 @@
 export interface Airplane {
     id: string;
     airlineId: string;
+    airlineName: string;
     model: string;
     seatCapacity: number;
     manufactureYear: number;

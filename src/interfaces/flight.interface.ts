@@ -21,6 +21,10 @@ export interface Flight {
     updatedAt: string;
     classes: ClassFlight[];
     // isActive: boolean;
+
+    remainingTime: string;
+    totalPaidBookings: number;
+    totalUnpaidBookings: number;
 }
 
 export interface FlightRequest {

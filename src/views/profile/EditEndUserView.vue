@@ -83,7 +83,7 @@ const updateProfile = async () => {
   const result = await profileStore.updateProfile(bodyRequest)
 
   if (result) {
-    router.push('/profiles')
+    router.push(`/profiles/${id}`)
   }
 }
 </script>

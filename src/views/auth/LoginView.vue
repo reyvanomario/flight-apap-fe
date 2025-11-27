@@ -41,7 +41,7 @@ const handleLogin = async () => {
                 url.searchParams.set('source', 'auth_app');
                 url.searchParams.set('timestamp', Date.now().toString());
                 
-                console.log('🔐 Redirecting with auth data');
+                console.log('Redirecting with auth data');
                 window.location.href = url.toString();
                 
             } catch (error) {

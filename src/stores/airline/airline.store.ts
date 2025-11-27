@@ -31,9 +31,9 @@ export const useAirlineStore = defineStore('airline', {
                 if (this.airlines.length === 0) {
                     toast.warning('Data airline kosong')
                 }
-                else {
-                    toast.success('Data airline berhasil dimuat')
-                }
+                // else {
+                //     toast.success('Data airline berhasil dimuat')
+                // }
                 return response.data.data;
             } catch (error) {
                 if (axios.isAxiosError(error) && error.response) {
