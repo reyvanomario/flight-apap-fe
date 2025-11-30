@@ -147,9 +147,6 @@ const updateProfile = async () => {
                 type="password" 
                 placeholder="Leave empty to keep current password"
               />
-              <p class="text-sm text-gray-500 mt-1">
-                Only you can change your password
-              </p>
             </div>
 
             
@@ -238,12 +235,12 @@ const updateProfile = async () => {
             </button>
             
             <p class="text-sm font-light text-gray-500">
-              <RouterLink
-                to="/profiles"
+              <a
+                @click="router.back()"
                 class="font-medium text-blue-600 hover:underline"
               >
-                Back to profiles
-              </RouterLink>
+                Back
+              </a>
             </p>
           </form>
         </div>

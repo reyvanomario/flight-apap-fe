@@ -5,10 +5,14 @@ import { useFlightStore } from '@/stores/flight/flight.store';
 import { onMounted } from 'vue';
 import { useBookingStore } from '@/stores/booking/booking.store';
 import { useAirlineStore } from '@/stores/airline/airline.store';
+import { isFlightAirline, isSuperadmin } from '@/lib/rbac';
+import VFlightReminder from '@/components/flight/VFlightReminder.vue';
 
 const airlineStore = useAirlineStore()
 const flightStore = useFlightStore()
 const bookingStore = useBookingStore()
+
+const showReminder = isSuperadmin() || isFlightAirline()
 
 
 onMounted(async () => {
@@ -153,6 +157,14 @@ onMounted(async () => {
             </div>
           </div>
         </div>
+      </div>
+
+      <div v-if="showReminder" class="mt-12">
+        <VFlightReminder 
+          :compact="false"
+          :show-title="true"
+          :auto-load="true"
+        />
       </div>
     </main>
   </div>

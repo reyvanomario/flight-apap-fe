@@ -2,7 +2,7 @@
 import type { Flight } from '@/interfaces/flight.interface';
 import VButton from '../common/VButton.vue';
 import { useFlightStore } from '@/stores/flight/flight.store';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
 import { useBookingStore } from '@/stores/booking/booking.store';
@@ -13,6 +13,7 @@ const emit = defineEmits(['deleted'])
 const router = useRouter();
 
 const bookingStore = useBookingStore()
+const flightStore = useFlightStore()
 
 const { bookingId, booking } = defineProps<{
   bookingId: string
@@ -59,6 +60,20 @@ const confirmDelete = async () => {
   }
 }
 
+const canCancelBooking = computed(() => {
+  if (!booking) return false;
+  
+  const isBookingCancelable = booking.status === 1;
+  
+  if (!isBookingCancelable) return false;
+  
+  const flight = flightStore.flights.find(f => f.id === booking.flightId);
+  
+  const isFlightCancelable = flight && (flight.status === 1 || flight.status === 4);
+  
+  return isBookingCancelable && isFlightCancelable;
+});
+
 
 const deleteBooking = async () => {
     const deleteBookingResponse = await bookingStore.deleteBooking(bookingId);
@@ -67,7 +82,7 @@ const deleteBooking = async () => {
 </script>
 
 <template>
-    <VButton @click="() => openDeleteModal(booking)" class="del-button">
+    <VButton @click="() => openDeleteModal(booking)" class="del-button" v-if="canCancelBooking">
         Cancel
     </VButton>
 

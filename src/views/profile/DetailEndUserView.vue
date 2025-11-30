@@ -7,6 +7,9 @@ import type { EndUser } from '@/interfaces/profile.interface'
 import { useProfileStore } from '@/stores/profile/profile.store'
 import { useAuthStore } from '@/stores/auth/auth.store'
 import { isSuperadmin } from '@/lib/rbac'
+import { navigateToService } from '@/utils/crossAppNavigation'
+
+const TOPUP_URL = import.meta.env.VITE_TOPUP_URL
 
 const route = useRoute()
 const router = useRouter()
@@ -25,6 +28,10 @@ const canEdit = computed(() => {
 const getProfile = async () => {
   const getUserProfileResponse = await profileStore.getProfileById(profileId as string)
   profile.value = getUserProfileResponse ?? undefined
+}
+
+const handleTopUp = () => {
+  navigateToService(TOPUP_URL, '/topup');
 }
 
 onMounted(async () => {
@@ -161,6 +168,13 @@ onMounted(async () => {
                 >
                   Edit Profile
                 </RouterLink>
+                <button
+                  v-if="canEdit"
+                  @click="handleTopUp"
+                  class="px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 border border-transparent rounded-md transition-colors"
+                >
+                  Top-Up
+                </button>
               </div>
             </div>
           </div>

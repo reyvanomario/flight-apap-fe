@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ColumnDef } from '@tanstack/vue-table'
-import { computed, h, reactive, ref, resolveComponent } from 'vue'
+import { computed, h, reactive, ref, resolveComponent, watch } from 'vue'
 import VButton from '@/components/common/VButton.vue'
 import VDeleteAirplaneButton from '@/components/airplane/VDeleteAirplaneButton.vue'
 import VDataTable from '@/components/common/VDataTable.vue'
@@ -13,9 +13,36 @@ import { useFlightStore } from '@/stores/flight/flight.store'
 import VSelect from '@/components/common/VSelect.vue'
 import VInput from '@/components/common/VInput.vue'
 import VDeleteBookingButton from '@/components/booking/VDeleteBookingButton.vue'
+import { useRoute } from 'vue-router';
+import { isCustomer, isFlightAirline, isSuperadmin } from '@/lib/rbac'
+import VFlightReminder from '@/components/flight/VFlightReminder.vue'
+
+
+const route = useRoute();
+const hasInitialLoad = ref(false)
 
 const bookingStore = useBookingStore()
 const flightStore = useFlightStore()
+
+const showReminderForCustomer = isCustomer()
+
+const isSuperAdminOrFlightAirline = computed(() => {
+  return isSuperadmin() || isFlightAirline()
+})
+
+const bookingStats = computed(() => {
+  const bookings = bookingStore.bookings;
+  
+  const totalBookings = bookings.length;
+  const unpaidBookings = bookings.filter(booking => booking.status === 1).length;
+  const paidBookings = bookings.filter(booking => booking.status === 2).length;
+  
+  return {
+    total: totalBookings,
+    unpaid: unpaidBookings,
+    paid: paidBookings
+  };
+});
 
 const showDeleteModal = ref(false)
 const bookingToDelete = ref<Booking | null>(null)
@@ -253,8 +280,32 @@ const formatDateTime = (dateString: string): string => {
   })
 }
 
+watch(
+  () => route.query,
+  async (newQuery) => {
+    if (newQuery.flightNumber) {
+      await bookingStore.searchBookings({
+        flightNumber: newQuery.flightNumber as string
+      })
+    } else if (!hasInitialLoad.value) {
+      await bookingStore.fetchBookings()
+      hasInitialLoad.value = true
+    }
+  },
+  { immediate: true }
+)
+
 onMounted(async () => {
-  await bookingStore.fetchBookings()
+  // Reset dulu state bookings sebelum search
+  bookingStore.bookings = [];
+  
+  if (route.query.flightNumber) {
+    await bookingStore.searchBookings({
+      flightNumber: route.query.flightNumber as string
+    });
+  } else {
+    await bookingStore.fetchBookings();
+  }
   await flightStore.fetchFlights()
 })
 </script>
@@ -267,6 +318,33 @@ onMounted(async () => {
           <div>
             <h1 class="text-3xl font-bold text-gray-900 mb-2">Booking Management</h1>
             <p class="text-gray-600">Manage and track all flight bookings</p>
+          </div>
+
+          <div class="flex gap-4 text-sm" v-if="isSuperAdminOrFlightAirline">
+            <div class="text-center">
+              <p class="text-2xl font-bold text-gray-900">{{ bookingStats.total }}</p>
+              <p class="text-gray-500">Total</p>
+            </div>
+            <div class="text-center">
+              <p class="text-2xl font-bold text-yellow-600">{{ bookingStats.unpaid }}</p>
+              <p class="text-gray-500">Unpaid</p>
+            </div>
+            <div class="text-center">
+              <p class="text-2xl font-bold text-green-600">{{ bookingStats.paid }}</p>
+              <p class="text-gray-500">Paid</p>
+            </div>
+          </div>
+
+          <div v-if="isSuperAdminOrFlightAirline" class="flex gap-3">
+            <RouterLink 
+              to="/statistics/bookings" 
+              class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors duration-200"
+            >
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+              </svg>
+              View Statistics
+            </RouterLink>
           </div>
         </div>
       </div>
@@ -323,7 +401,7 @@ onMounted(async () => {
           </div>
 
           <!-- Active status -->
-          <div>
+          <div v-if="isSuperAdminOrFlightAirline">
             <label class="block text-sm font-medium text-gray-700 mb-1">Active/Inactive</label>
             <VSelect id="activeStatus"
               v-model="searchParams.activeStatus"
@@ -385,8 +463,17 @@ onMounted(async () => {
           />
         </div>
       </div>
+
+      <div v-if="showReminderForCustomer" class="mt-12">
+        <VFlightReminder 
+          :compact="false"
+          :show-title="true"
+          :auto-load="true"
+        />
+      </div>
     </div>
 
+    
     
   </main>
 </template>

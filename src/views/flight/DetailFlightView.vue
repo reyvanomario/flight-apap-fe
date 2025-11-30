@@ -469,6 +469,7 @@ onMounted(async () => {
                 </VButton>
               </RouterLink>
               <VButton 
+                v-if="flight.status === 1"
                 class="bg-green-500 hover:bg-green-600 text-white font-medium px-4 py-2 rounded transition-colors"
                 @click="bookFlight(flight)"
               >

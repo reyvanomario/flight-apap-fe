@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
 import { useRouter } from 'vue-router';
 import { getAuthToken, handleAuthError } from '@/lib/auth';
+import type { ErrorResponse, ValidationError } from '@/interfaces/error.interface';
 
 const baseFlightUrl = import.meta.env.VITE_API_URL + '/flights';
 
@@ -13,8 +14,20 @@ export const useFlightStore = defineStore('flight', {
         flights: [] as Flight[],
         loading: false,
         error: null as null | string,
+        validationErrors: {} as Record<string, string>
     }),
+    getters: {
+        getValidationError: (state) => (fieldName: string) => {
+            return state.validationErrors[fieldName] || '';
+        },
+        hasValidationErrors: (state) => {
+            return Object.keys(state.validationErrors).length > 0;
+        }
+    },
     actions: {
+        clearValidationErrors() {
+            this.validationErrors = {};
+        },
         async fetchFlights() {
             this.loading = true;
             this.error = null;
@@ -77,11 +90,11 @@ export const useFlightStore = defineStore('flight', {
         async createFlight(flightData: FlightRequest) {
             this.loading = true;
             this.error = null;
+            this.clearValidationErrors();
             const router = useRouter();
             const token = getAuthToken();
 
             try {
-                console.log('🚀 Sending to backend:', flightData)
                 const response = await axios.post<CommonResponseInterface<Flight>>(`${baseFlightUrl}/create`, flightData, {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -91,7 +104,7 @@ export const useFlightStore = defineStore('flight', {
                 console.log('Backend response:', response.data)
                 if (response.status === 201) {
                     this.flights.push(response.data.data);
-                    toast.success('Flight berhasil dibuat')
+                    toast.success('Flight created successfully')
                     return response.data.data;
                 }
                 
@@ -102,10 +115,48 @@ export const useFlightStore = defineStore('flight', {
             catch (error) {
                 if (axios.isAxiosError(error) && error.response) {
                     await handleAuthError(error.response.status, router);
+
+                    if (error.response.status === 400) {
+                        const errorData = error.response.data as ErrorResponse;
+
+                        this.validationErrors = {};
+
+                        // Extract validation errors from backend response
+                        if (errorData.errors && Array.isArray(errorData.errors)) {
+                            errorData.errors.forEach((err: ValidationError) => {
+                                if (err.field) {
+                                    this.validationErrors[err.field] = err.message;
+                                }
+                            });
+
+                            if (errorData.message) {
+                                toast.error(`Validation Error: ${errorData.message}`);
+                            } else {
+                                toast.error('Please check the form for errors');
+                            }
+
+                        } else if (errorData.message) {
+                            this.error = errorData.message;
+                            toast.error(`Error: ${errorData.message}`);
+                        } else if (errorData.error) {
+                            this.error = errorData.error;
+                            toast.error(`Error: ${errorData.error}`);
+                        }
+
+                        return null; 
+
+                    } else if (error.response.status === 401 || error.response.status === 403) {
+                        return null;
+                    } else {
+                        this.error = (error.response.data as ErrorResponse).message || 'Unknown server error';
+                        toast.error(`Server Error: ${this.error}`);
+                    }
+                } else {
+                    this.error = error instanceof Error ? error.message : 'Unknown error';
+                    toast.error(`Error: ${this.error}`);
                 }
 
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error saat membuat flight: ${this.error}`);
+                return null;
             } finally {
                 this.loading = false;
             }
@@ -114,6 +165,7 @@ export const useFlightStore = defineStore('flight', {
         async updateFlight(flightData: UpdateFlightRequest) {
             this.loading = true;
             this.error = null;
+            this.clearValidationErrors();
             const router = useRouter();
             const token = getAuthToken();
 
@@ -125,7 +177,7 @@ export const useFlightStore = defineStore('flight', {
                 });
 
                 if (response.status === 200) {
-                    toast.success('Flight berhasil diperbarui')
+                    toast.success('Flight updated successfully')
                     return response.data.data;
                 }
                 else if (response.status === 400) {
@@ -137,10 +189,48 @@ export const useFlightStore = defineStore('flight', {
             } catch (error) {
                 if (axios.isAxiosError(error) && error.response) {
                     await handleAuthError(error.response.status, router);
+
+                    if (error.response.status === 400) {
+                        const errorData = error.response.data as ErrorResponse;
+
+                        this.validationErrors = {};
+
+                        // Extract validation errors from backend response
+                        if (errorData.errors && Array.isArray(errorData.errors)) {
+                            errorData.errors.forEach((err: ValidationError) => {
+                                if (err.field) {
+                                    this.validationErrors[err.field] = err.message;
+                                }
+                            });
+
+                            if (errorData.message) {
+                                toast.error(`Validation Error: ${errorData.message}`);
+                            } else {
+                                toast.error('Please check the form for errors');
+                            }
+
+                        } else if (errorData.message) {
+                            this.error = errorData.message;
+                            toast.error(`Error: ${errorData.message}`);
+                        } else if (errorData.error) {
+                            this.error = errorData.error;
+                            toast.error(`Error: ${errorData.error}`);
+                        }
+
+                        return null;
+
+                    } else if (error.response.status === 401 || error.response.status === 403) {
+                        return null;
+                    } else {
+                        this.error = (error.response.data as ErrorResponse).message || 'Unknown server error';
+                        toast.error(`Server Error: ${this.error}`);
+                    }
+                } else {
+                    this.error = error instanceof Error ? error.message : 'Unknown error';
+                    toast.error(`Error: ${this.error}`);
                 }
 
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error saat memperbarui flight: ${this.error}`);
+                return null;
 
             } finally {
                 this.loading = false;
@@ -161,7 +251,7 @@ export const useFlightStore = defineStore('flight', {
 
                 if (response.status === 200) {
                     await this.fetchFlights();
-                    toast.success('Flight berhasil dihapus: Data flight telah berhasil dihapus.');
+                    toast.success('Flight deleted successfully.');
                     return true;
                 }
                 else if (response.status === 404) {

@@ -98,8 +98,12 @@ export const useProfileStore = defineStore('profile', {
                 });
                 this.currentUser = response.data.data;
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
                 this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error saat memuat profil: ${this.error}`);
+                toast.error(`Error saat memuat booking: ${this.error}`);
                 return null;
             } finally {
                 this.loading = false;
@@ -120,8 +124,18 @@ export const useProfileStore = defineStore('profile', {
                 });
                 return response.data.data;
             } catch (error) {
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error saat memuat profil: ${this.error}`);
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+
+                    if (error.response.status === 404) {
+                        toast.error('User not found.')
+                    }
+                }
+
+                else {
+                    this.error = error instanceof Error ? error.message : 'Unknown error';
+                    toast.error(`Error: ${this.error}`);
+                }
                 return null;
             } finally {
                 this.loading = false;
@@ -183,6 +197,13 @@ export const useProfileStore = defineStore('profile', {
             } catch (error) {
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat memperbarui profil: ${this.error}`);
+
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
+
+                this.error = error instanceof Error ? error.message : 'Unknown error';
+                toast.error(`Error saat memuat booking: ${this.error}`);
 
             } finally {
                 this.loading = false;

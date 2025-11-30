@@ -21,7 +21,6 @@ import EndUserView from '@/views/profile/EndUserView.vue'
 import DetailEndUserView from '@/views/profile/DetailEndUserView.vue'
 import EditEndUserView from '@/views/profile/EditEndUserView.vue'
 import CustomerView from '@/views/profile/CustomerView.vue'
-import FlightReminder from '@/views/flight/FlightReminder.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -138,17 +137,12 @@ const router = createRouter({
       component: CustomerView,
       meta: { requiresAuth: true }
     },
-    {
-      path: '/flights/reminder',
-      name: 'FlightReminder',
-      component: FlightReminder,
-      meta: { requiresAuth: true }
-    }
   ],
 })
 
 router.beforeEach((to, from, next) => {
   const auth = isAuthenticated();
+  const currentUser = getCurrentUser();
 
   // Public routes
   if (to.name === 'login' || to.name === 'register') {
@@ -173,13 +167,29 @@ router.beforeEach((to, from, next) => {
     //   return next('/');
     // }
 
-    if (to.path.startsWith('/airplanes') && !isSuperadmin() && !isFlightAirline()) {
-      toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE');
+    if (!isAuthenticated() && to.path !== "/login") {
+      return next('/login');
+    }
+
+    
+
+    // rbac bagian profile
+
+    if (to.path === '/profiles' && !isSuperadmin()) {
+      toast.error('You are not authorized to view this page - Required role: SUPERADMIN');
       return next('/');
     }
 
-    if (to.path === '/profiles' && !isSuperadmin()) {
-      toast.error('Forbidden - Required role: SUPERADMIN');
+    if (to.path === '/profiles/customer' &&
+      !(
+        isSuperadmin() ||
+        isFlightAirline() ||
+        isAccomodationOwner() ||
+        isRentalVendor() ||
+        isTourPackageVendor()
+      )
+    ) {
+      toast.error("Forbidden - You don't have access to customer list");
       return next('/');
     }
 
@@ -190,27 +200,78 @@ router.beforeEach((to, from, next) => {
 
     if (to.path.startsWith('/profiles/') && to.params.id) {
       const profileId = String(to.params.id);
-      const currentUser = getCurrentUser();
 
-      // SUPERADMIN bisa akses semua profile
-      if (isSuperadmin()) {
+      // superadmin punya full access
+      if (isSuperadmin()) return next();
+
+      // user biasa hanya boleh akses profil dirinya
+      if (currentUser && currentUser.id === profileId) {
         return next();
       }
 
-      // User biasa hanya bisa akses profile sendiri
-      console.log("current user ", currentUser!.id)
-      console.log("profile to edit ", profileId)
-      if (currentUser && currentUser.id === profileId) {
-        return next(); // Pemilik profil diizinkan
-      } else {
-        toast.error('Forbidden - You can only access your own profile');
+      toast.error("Forbidden - You are not authorized to access this profile");
+      return next('/');
+    }
+
+    // rbac bagian airplane
+    if (to.path.startsWith('/airplanes') && !isSuperadmin() && !isFlightAirline()) {
+      toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE');
+      return next('/');
+    }
+
+    // rbac bagian flight
+    
+    if (to.path === '/flights' && !isSuperadmin() && !isFlightAirline() && !isCustomer()) {
+      toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE or CUSTOMER');
+      return next('/');
+    }
+
+    if (to.path === '/flights/create') {
+      if (!isSuperadmin() && !isFlightAirline()) {
+        toast.error("Forbidden - Only SUPERADMIN or FLIGHT_AIRLINE can create flights");
         return next('/');
       }
     }
 
-    if (to.path === '/flights' && !isSuperadmin() && !isFlightAirline() && !isCustomer()) {
+    if (to.path.startsWith('/flights/') && to.path.endsWith('/edit')) {
+      if (!isSuperadmin() && !isFlightAirline()) {
+        toast.error("Forbidden - Only SUPERADMIN or FLIGHT_AIRLINE can edit flights");
+        return next('/');
+      }
+    }
+
+    if (to.path.startsWith('/flights/') && !to.path.endsWith('/edit') && !to.path.endsWith('/create')) {
+      if (!isSuperadmin() && !isFlightAirline() && !isCustomer()) {
+        toast.error("Forbidden - Required role: SUPERADMIN, FLIGHT_AIRLINE, or CUSTOMER");
+        return next('/');
+      }
+    }
+
+    // rbac bagian booking
+    if (to.path === '/bookings' && !isSuperadmin() && !isFlightAirline() && !isCustomer()) {
       toast.error('Forbidden - Required role: SUPERADMIN or FLIGHT_AIRLINE or CUSTOMER');
       return next('/');
+    }
+
+    if (to.path.startsWith('/bookings/create')) {
+      if (!isCustomer() && !isSuperadmin()) {
+        toast.error("Forbidden - Only CUSTOMER or SUPERADMIN can book flights");
+        return next('/');
+      }
+    }
+
+    if (to.path.startsWith('/bookings/') && to.path.endsWith('/edit') ) {
+      if (!isCustomer() && !isSuperadmin()) {
+        toast.error("Forbidden - Only CUSTOMER or SUPERADMIN can edit bookings");
+        return next('/');
+      }
+    }
+
+    if (to.path.startsWith('/bookings/') && !to.path.endsWith('/edit') && !to.path.endsWith('/create')) {
+      if (!isCustomer() && !isSuperadmin()) {
+        toast.error("Forbidden - Only CUSTOMER or SUPERADMIN view booking details");
+        return next('/');
+      }
     }
 
     // if (to.path.startsWith('/profiles/') && to.params.id && !canAccessProfile(String(to.params.id))) {

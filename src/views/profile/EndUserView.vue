@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ColumnDef } from '@tanstack/vue-table'
-import { h, reactive, ref, resolveComponent } from 'vue'
+import { h, reactive, ref, resolveComponent, watch } from 'vue'
 import VButton from '@/components/common/VButton.vue'
 // import VDeleteProfileButton from '@/components/profile/VDeleteProfileButton.vue'
 import VDataTable from '@/components/common/VDataTable.vue'
@@ -8,6 +8,7 @@ import { useProfileStore } from '@/stores/profile/profile.store'
 import { onMounted } from 'vue'
 import type { EndUser } from '@/interfaces/profile.interface'
 import VSelect from '@/components/common/VSelect.vue'
+import { toast } from 'vue-sonner';
 
 const profileStore = useProfileStore()
 
@@ -82,6 +83,7 @@ const columns: ColumnDef<EndUser>[] = [
 ]
 
 const isLoading = ref(false)
+const hasLoaded = ref(false)
 
 const searchParams = reactive({
   roleName: '',
@@ -116,8 +118,24 @@ const resetSearch = async () => {
   await profileStore.fetchProfiles()
 }
 
+watch(() => profileStore.profiles, (newProfiles) => {
+  if (hasLoaded.value && newProfiles.length === 0 && !profileStore.loading) {
+    toast.warning('No users found')
+  }
+}, { deep: true })
+
 onMounted(async () => {
-  await profileStore.fetchProfiles()
+  try {
+    await profileStore.fetchProfiles()
+    hasLoaded.value = true 
+    
+    if (profileStore.profiles.length === 0) {
+      toast.warning('No users found')
+    }
+  } catch (error) {
+    console.error('Error fetching profiles:', error)
+    hasLoaded.value = true
+  }
 })
 </script>
 

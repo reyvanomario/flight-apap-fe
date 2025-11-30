@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
 import { useRouter } from 'vue-router';
 import { getAuthToken, handleAuthError } from '@/lib/auth';
+import type { ErrorResponse, ValidationError } from '@/interfaces/error.interface';
 
 const baseBookingUrl = import.meta.env.VITE_API_URL + '/bookings';
 const baseStatisticsUrl = import.meta.env.VITE_API_URL + '/booking-statistic';
@@ -15,8 +16,20 @@ export const useBookingStore = defineStore('booking', {
         statistics: null as any,
         loading: false,
         error: null as null | string,
+        validationErrors: {} as Record<string, string>
     }),
+    getters: {
+        getValidationError: (state) => (fieldName: string) => {
+            return state.validationErrors[fieldName] || '';
+        },
+        hasValidationErrors: (state) => {
+            return Object.keys(state.validationErrors).length > 0;
+        }
+    },
     actions: {
+        clearValidationErrors() {
+            this.validationErrors = {};
+        },
         async fetchBookings() {
             this.loading = true;
             this.error = null;
@@ -31,9 +44,9 @@ export const useBookingStore = defineStore('booking', {
                 });
 
                 this.bookings = response.data.data;
-                if (this.bookings.length === 0) {
-                    toast.warning('Data booking kosong')
-                }
+                // if (this.bookings.length === 0) {
+                //     toast.warning('Data booking kosong')
+                // }
                 // else {
                 //     toast.success('Data booking berhasil dimuat')
                 // }
@@ -80,6 +93,7 @@ export const useBookingStore = defineStore('booking', {
         async createBooking(bookingData: BookingRequest) {
             this.loading = true;
             this.error = null;
+            this.clearValidationErrors();
             const router = useRouter();
             const token = getAuthToken();
 
@@ -91,7 +105,7 @@ export const useBookingStore = defineStore('booking', {
                 });
                 if (response.status === 201) {
                     this.bookings.push(response.data.data);
-                    toast.success('Booking berhasil dibuat')
+                    toast.success('Booking created successfully')
                     return response.data.data;
                 }
                 else if (response.status === 400) {
@@ -101,10 +115,48 @@ export const useBookingStore = defineStore('booking', {
             catch (error) {
                 if (axios.isAxiosError(error) && error.response) {
                     await handleAuthError(error.response.status, router);
+
+                    if (error.response.status === 400) {
+                        const errorData = error.response.data as ErrorResponse;
+
+                        this.validationErrors = {};
+
+                        // Extract validation errors from backend response
+                        if (errorData.errors && Array.isArray(errorData.errors)) {
+                            errorData.errors.forEach((err: ValidationError) => {
+                                if (err.field) {
+                                    this.validationErrors[err.field] = err.message;
+                                }
+                            });
+
+                            if (errorData.message) {
+                                toast.error(`Validation Error: ${errorData.message}`);
+                            } else {
+                                toast.error('Please check the form for errors');
+                            }
+
+                        } else if (errorData.message) {
+                            this.error = errorData.message;
+                            toast.error(`Error: ${errorData.message}`);
+                        } else if (errorData.error) {
+                            this.error = errorData.error;
+                            toast.error(`Error: ${errorData.error}`);
+                        }
+
+                        return null;
+
+                    } else if (error.response.status === 401 || error.response.status === 403) {
+                        return null;
+                    } else {
+                        this.error = (error.response.data as ErrorResponse).message || 'Unknown server error';
+                        toast.error(`Server Error: ${this.error}`);
+                    }
+                } else {
+                    this.error = error instanceof Error ? error.message : 'Unknown error';
+                    toast.error(`Error: ${this.error}`);
                 }
 
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error saat membuat booking: ${this.error}`);
+                return null;
             } finally {
                 this.loading = false;
             }
@@ -117,6 +169,7 @@ export const useBookingStore = defineStore('booking', {
         }) {
             this.loading = true;
             this.error = null;
+            this.clearValidationErrors();
             const router = useRouter();
             const token = getAuthToken();
 
@@ -141,7 +194,7 @@ export const useBookingStore = defineStore('booking', {
 
                 if (response.status === 201) {
                     this.bookings.push(...response.data.data);
-                    toast.success('Round trip booking berhasil dibuat');
+                    toast.success('Round trip booking created successfully');
                     return response.data.data;
                 } else if (response.status === 400) {
                     toast.warning('Gagal membuat booking round trip: Data tidak valid');
@@ -149,12 +202,48 @@ export const useBookingStore = defineStore('booking', {
             } catch (error) {
                 if (axios.isAxiosError(error) && error.response) {
                     await handleAuthError(error.response.status, router);
+
+                    if (error.response.status === 400) {
+                        const errorData = error.response.data as ErrorResponse;
+
+                        this.validationErrors = {};
+
+                        // Extract validation errors from backend response
+                        if (errorData.errors && Array.isArray(errorData.errors)) {
+                            errorData.errors.forEach((err: ValidationError) => {
+                                if (err.field) {
+                                    this.validationErrors[err.field] = err.message;
+                                }
+                            });
+
+                            if (errorData.message) {
+                                toast.error(`Validation Error: ${errorData.message}`);
+                            } else {
+                                toast.error('Please check the form for errors');
+                            }
+
+                        } else if (errorData.message) {
+                            this.error = errorData.message;
+                            toast.error(`Error: ${errorData.message}`);
+                        } else if (errorData.error) {
+                            this.error = errorData.error;
+                            toast.error(`Error: ${errorData.error}`);
+                        }
+
+                        return null;
+
+                    } else if (error.response.status === 401 || error.response.status === 403) {
+                        return null;
+                    } else {
+                        this.error = (error.response.data as ErrorResponse).message || 'Unknown server error';
+                        toast.error(`Server Error: ${this.error}`);
+                    }
+                } else {
+                    this.error = error instanceof Error ? error.message : 'Unknown error';
+                    toast.error(`Error: ${this.error}`);
                 }
 
-                console.error("=== ERROR DETAILS ===");
-                console.error("Error object:", error);
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error saat membuat booking round trip: ${this.error}`);
+                return null;
             } finally {
                 this.loading = false;
             }
@@ -163,6 +252,7 @@ export const useBookingStore = defineStore('booking', {
         async updateBooking(bookingData: BookingRequest) {
             this.loading = true;
             this.error = null;
+            this.clearValidationErrors();
             const router = useRouter();
             const token = getAuthToken();
 
@@ -174,7 +264,7 @@ export const useBookingStore = defineStore('booking', {
                 });
 
                 if (response.status === 200) {
-                    toast.success('Booking berhasil diperbarui')
+                    toast.success('Booking updated successfully')
                     return response.data.data;
                 }
                 else if (response.status === 400) {
@@ -186,10 +276,48 @@ export const useBookingStore = defineStore('booking', {
             } catch (error) {
                 if (axios.isAxiosError(error) && error.response) {
                     await handleAuthError(error.response.status, router);
+
+                    if (error.response.status === 400) {
+                        const errorData = error.response.data as ErrorResponse;
+
+                        this.validationErrors = {};
+
+                        // Extract validation errors from backend response
+                        if (errorData.errors && Array.isArray(errorData.errors)) {
+                            errorData.errors.forEach((err: ValidationError) => {
+                                if (err.field) {
+                                    this.validationErrors[err.field] = err.message;
+                                }
+                            });
+
+                            if (errorData.message) {
+                                toast.error(`Validation Error: ${errorData.message}`);
+                            } else {
+                                toast.error('Please check the form for errors');
+                            }
+
+                        } else if (errorData.message) {
+                            this.error = errorData.message;
+                            toast.error(`Error: ${errorData.message}`);
+                        } else if (errorData.error) {
+                            this.error = errorData.error;
+                            toast.error(`Error: ${errorData.error}`);
+                        }
+
+                        return null;
+
+                    } else if (error.response.status === 401 || error.response.status === 403) {
+                        return null;
+                    } else {
+                        this.error = (error.response.data as ErrorResponse).message || 'Unknown server error';
+                        toast.error(`Server Error: ${this.error}`);
+                    }
+                } else {
+                    this.error = error instanceof Error ? error.message : 'Unknown error';
+                    toast.error(`Error: ${this.error}`);
                 }
 
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error saat memperbarui booking: ${this.error}`);
+                return null;
 
             } finally {
                 this.loading = false;
@@ -198,6 +326,7 @@ export const useBookingStore = defineStore('booking', {
         async deleteBooking(bookingId: string) {
             this.loading = true;
             this.error = null;
+            this.clearValidationErrors();
             const router = useRouter();
             const token = getAuthToken();
 
@@ -210,7 +339,7 @@ export const useBookingStore = defineStore('booking', {
 
                 if (response.status === 200) {
                     await this.fetchBookings();
-                    toast.success('Booking berhasil dihapus: Data booking telah berhasil dihapus.');
+                    toast.success('Booking cancelled successfully.');
                     return true;
                 }
                 else if (response.status === 404) {
@@ -219,10 +348,48 @@ export const useBookingStore = defineStore('booking', {
             } catch (error) {
                 if (axios.isAxiosError(error) && error.response) {
                     await handleAuthError(error.response.status, router);
+
+                    if (error.response.status === 400) {
+                        const errorData = error.response.data as ErrorResponse;
+
+                        this.validationErrors = {};
+
+                        // Extract validation errors from backend response
+                        if (errorData.errors && Array.isArray(errorData.errors)) {
+                            errorData.errors.forEach((err: ValidationError) => {
+                                if (err.field) {
+                                    this.validationErrors[err.field] = err.message;
+                                }
+                            });
+
+                            if (errorData.message) {
+                                toast.error(`Validation Error: ${errorData.message}`);
+                            } else {
+                                toast.error('Please check the form for errors');
+                            }
+
+                        } else if (errorData.message) {
+                            this.error = errorData.message;
+                            toast.error(`Error: ${errorData.message}`);
+                        } else if (errorData.error) {
+                            this.error = errorData.error;
+                            toast.error(`Error: ${errorData.error}`);
+                        }
+
+                        return null;
+
+                    } else if (error.response.status === 401 || error.response.status === 403) {
+                        return null;
+                    } else {
+                        this.error = (error.response.data as ErrorResponse).message || 'Unknown server error';
+                        toast.error(`Server Error: ${this.error}`);
+                    }
+                } else {
+                    this.error = error instanceof Error ? error.message : 'Unknown error';
+                    toast.error(`Error: ${this.error}`);
                 }
 
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error saat menghapus booking: ${this.error}`);
+                return null;
             } finally {
                 this.loading = false;
             }
